@@ -155,6 +155,12 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
           <option value="20">Que pierda dinero menos de 2 de cada 10 veces</option>
           <option value="10">Que pierda dinero menos de 1 de cada 10 veces</option>
         </select>
+        <select id="oOrden">
+          <option value="exito">Ordenar: más veces lo consiguió</option>
+          <option value="perder">Ordenar: menos veces perdió dinero</option>
+          <option value="malo">Ordenar: mejor "mal caso"</option>
+        </select>
+        <label class="gris"><input type="checkbox" id="oRaros" checked> Ocultar subidas excepcionales del pasado</label>
       </div>
       <p class="frase" id="oFrase"></p>
       <div class="grid g4" id="oKpis"></div>
@@ -164,7 +170,7 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
       <p class="gris">"De cada 10 veces" = mirando todos los días del pasado en que podrías haber comprado y esperado ese plazo. Pulsa una fila para ver más.</p>
       <div class="tabla"><table id="oTabla"></table></div>
       <p style="text-align:center"><button class="boton" style="width:auto" id="oVerMas">Ver más</button></p>
-      <p class="gris">⚠️ Ojo: lo que más subió en el pasado suele aparecer arriba, y eso no significa que vuelva a pasar. Fíjate también en cuántas veces se perdió dinero y en el "mal caso".</p>
+      <p class="gris">⚠️ Ojo: estas cantidades son las de verdad del pasado. Algunas empresas se multiplicaron por 10 o por 20 en estos años, y por eso salen cifras enormes; por defecto se ocultan las que subieron más del doble "normalmente", porque es muy raro que se repita. Lo que más subió en el pasado suele aparecer arriba, y eso no significa que vuelva a pasar. Fíjate también en cuántas veces se perdió dinero y en el "mal caso".</p>
     </div>
   </section>
 
@@ -561,7 +567,14 @@ function probMayor(q, t){            // % de veces que la rentabilidad fue >= t
   }
   return 0;
 }
-function de10(p){ return p===null ? "-" : `${num(p/10, p<10&&p>0 ? 1 : 0)} de cada 10`; }
+function de10(p){
+  if(p===null || p===undefined) return "-";
+  if(p<=0) return "nunca";
+  if(p<5) return "casi nunca (menos de 1 de cada 10)";
+  if(p>=100) return "siempre (10 de cada 10)";
+  if(p>95) return "casi siempre (más de 9 de cada 10)";
+  return `${num(p/10,0)} de cada 10`;
+}
 function pintarObjetivo(){
   const Bq = D.buscador;
   if(!Bq || !Bq.activos[0] || !Bq.activos[0].q){
@@ -571,7 +584,7 @@ function pintarObjetivo(){
   if(!objetivoListo){
     objetivoListo = true;
     document.getElementById("oMercado").innerHTML += [...new Set(Bq.activos.map(a=>a.m))].sort().map(v=>`<option>${esc(v)}</option>`).join("");
-    ["oDinero","oGanar","oPlazo","oMercado","oRiesgo"].forEach(id=>document.getElementById(id).addEventListener("input", ()=>{oMostrar=30; oAbierto=null; calcularObjetivo();}));
+    ["oDinero","oGanar","oPlazo","oMercado","oRiesgo","oOrden","oRaros"].forEach(id=>document.getElementById(id).addEventListener("input", ()=>{oMostrar=30; oAbierto=null; calcularObjetivo();}));
     document.getElementById("oVerMas").addEventListener("click", ()=>{oMostrar+=30; calcularObjetivo();});
     document.getElementById("oTabla").addEventListener("click", e=>{
       const tr=e.target.closest("tr.fila"); if(!tr) return;
@@ -590,8 +603,12 @@ function calcularObjetivo(){
     return {a, q, exito: probMayor(q, objetivo), perder: 100 - probMayor(q, 0), mediana: q[10], malo: q[2], bueno: q[18]};
   });
   const total = filas.length;
-  const validas = filas.filter(f=>f.perder < maxPerder);
-  validas.sort((x,y)=>y.exito-x.exito || x.perder-y.perder);
+  const ocultarRaros = document.getElementById("oRaros").checked;
+  const validas = filas.filter(f=>f.perder < maxPerder && !(ocultarRaros && f.mediana > 100));
+  const orden = v("oOrden");
+  validas.sort(orden==="perder" ? (x,y)=>x.perder-y.perder || y.exito-x.exito
+             : orden==="malo" ? (x,y)=>y.malo-x.malo
+             : (x,y)=>y.exito-x.exito || x.perder-y.perder);
   const mayoria = filas.filter(f=>f.exito>=50).length, mayoriaSegura = filas.filter(f=>f.exito>=50 && f.perder<20).length;
   const euros = p => num(dinero*(1+p/100)) + " €";
   document.getElementById("oFrase").innerHTML =
@@ -604,10 +621,12 @@ function calcularObjetivo(){
     kpi("Bolsa mundial de media (~8% al año)", euros({"3m":2,"6m":4,"1a":8,"2a":16.6}[plazo]), "media histórica, con años malos y buenos");
   document.getElementById("oVerMas").style.display = validas.length>oMostrar ? "" : "none";
   document.getElementById("oTabla").innerHTML =
-    "<tr><th>Activo</th><th>Lo consiguió</th><th>Perdió dinero</th><th>Normalmente acabarías con</th><th>Mal caso (1 de 10)</th><th>Buen caso (1 de 10)</th></tr>" +
+    "<tr><th>Activo</th><th>Precio actual</th><th>Lo consiguió</th><th>Perdió dinero</th><th>Normalmente acabarías con</th><th>Mal caso (1 de 10)</th><th>Buen caso (1 de 10)</th></tr>" +
     (validas.slice(0,oMostrar).map(f=>{
       const a=f.a;
-      let h = `<tr class="fila" data-s="${esc(a.s)}"><td><b>${esc(a.n)}</b><div class="mini">${esc(a.s)} · ${esc(a.m)} · riesgo ${esc(a.riesgo)}</div></td>
+      const raro = f.mediana > 100 ? `<div class="mini amarillo">⚠️ Subió de forma excepcional en el pasado: es muy difícil que se repita</div>` : "";
+      let h = `<tr class="fila" data-s="${esc(a.s)}"><td><b>${esc(a.n)}</b><div class="mini">${esc(a.s)} · ${esc(a.m)} · riesgo ${esc(a.riesgo)}</div>${raro}</td>
+        <td>${precio(a.p)}</td>
         <td><b class="${f.exito>=50?"verde":f.exito>=25?"amarillo":"rojo"}">${de10(f.exito)}</b></td>
         <td class="${f.perder>=30?"rojo":f.perder>=15?"amarillo":"verde"}">${de10(f.perder)}</td>
         <td>${euros(f.mediana)}</td><td class="rojo">${euros(f.malo)}</td><td class="verde">${euros(f.bueno)}</td></tr>`;
@@ -616,13 +635,13 @@ function calcularObjetivo(){
           const q=a.q[k], n={"3m":"3 meses","6m":"6 meses","1a":"1 año","2a":"2 años"}[k];
           return `<tr><td>${n}</td><td>${de10(probMayor(q,objetivo))}</td><td>${de10(100-probMayor(q,0))}</td><td>${euros(q[10])}</td><td>${euros(q[0])}</td><td>${euros(q[20])}</td></tr>`;
         }).join("");
-        h += `<tr><td colspan="6" class="det"><b>${esc(a.n)} con otros plazos</b> <span class="mini">(datos de ${num(a.anios,1)} años)</span>
+        h += `<tr><td colspan="7" class="det"><b>${esc(a.n)} con otros plazos</b> <span class="mini">(datos de ${num(a.anios,1)} años)</span>
           <table style="margin-top:6px"><tr><th>Plazo</th><th>Lo consiguió</th><th>Perdió dinero</th><th>Normalmente</th><th>Lo peor que pasó</th><th>Lo mejor que pasó</th></tr>${filasPlazo}</table>
           <div class="mini" style="margin-top:6px">Semáforo de hoy: ${chipSemaforo(a.et,a.nota)} · Peor caída: ${pct(a.dd,0)}</div>
           <p><button class="boton" style="width:auto" data-ficha="${esc(a.s)}">Ver ficha completa y previsión →</button></p></td></tr>`;
       }
       return h;
-    }).join("") || `<tr><td colspan="6" class="gris">Ningún activo cumple ese nivel de riesgo con este plazo. Prueba con un plazo más largo o un objetivo más pequeño.</td></tr>`);
+    }).join("") || `<tr><td colspan="7" class="gris">Ningún activo cumple ese nivel de riesgo con este plazo. Prueba con un plazo más largo o un objetivo más pequeño.</td></tr>`);
 }
 // ---------------- Ficha de un activo ----------------
 let FICHAS = null, pestanaAnterior = "ideas";
