@@ -52,6 +52,9 @@ jobs:
       - name: Analistas y noticias (unos pocos activos cada vez)
         run: python extra.py
         continue-on-error: true
+      - name: ¿Acierta la previsión? (prueba a ciegas, una vez al mes)
+        run: python probar_prevision.py
+        continue-on-error: true
       - name: Revisión del bot y web
         env:
           CAPITAL: ${{ github.event.inputs.capital }}
