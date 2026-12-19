@@ -57,8 +57,8 @@ jobs:
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          NOTICIAS_MODELO: claude-haiku-5-5
-          NOTICIAS_HORAS: "1"
+          NOTICIAS_MODELO: claude-opus-5-5
+          NOTICIAS_HORAS: "6"
           NOTICIAS_YOUTUBE: ""
       - name: ¿Acierta la previsión? (prueba a ciegas, una vez al mes)
         run: python probar_prevision.py
