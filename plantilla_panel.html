@@ -516,7 +516,7 @@ function pintarBuscador(){
     document.getElementById("verMas").addEventListener("click", ()=>{mostrar+=50; tabla();});
     document.getElementById("tablaBuscador").addEventListener("click", e=>{
       const tr=e.target.closest("tr.fila"); if(!tr) return;
-      abierto = abierto===tr.dataset.s ? null : tr.dataset.s; tabla();
+      abrirFicha(tr.dataset.s);       // un clic abre directamente la ficha con la previsión
     });
   }
   // Mejor puntuadas: nota más alta, y a igualdad, menos riesgo
@@ -541,14 +541,14 @@ function tabla(){
   const ord = {nota:(a,b)=>b.nota-a.nota||n(b.c1m)-n(a.c1m), c1m:(a,b)=>n(b.c1m)-n(a.c1m), c1m_asc:(a,b)=>n(a.c1m)-n(b.c1m),
                c1a:(a,b)=>n(b.c1a)-n(a.c1a), prob:(a,b)=>b.prob-a.prob, vol:(a,b)=>a.vol-b.vol};
   l.sort(ord[o]);
-  document.getElementById("cuenta").textContent = `${l.length} resultados. Pulsa una fila para ver por qué tiene esa nota.`;
+  document.getElementById("cuenta").textContent = `${l.length} resultados. Pulsa cualquier activo para abrir su ficha con la previsión.`;
   document.getElementById("verMas").style.display = l.length>mostrar ? "" : "none";
   document.getElementById("tablaBuscador").innerHTML =
     "<tr><th>Activo</th><th>Precio</th><th>1 mes</th><th>1 año</th><th>Últimos meses</th><th>Semáforo</th><th>Riesgo</th></tr>" +
     l.slice(0,mostrar).map(a=>{
       let f = `<tr class="fila" data-s="${esc(a.s)}"><td><b>${esc(a.n)}</b><div class="mini">${esc(a.s)} · ${esc(a.m)} · ${esc(a.sec)}</div></td>
         <td>${precio(a.p)}</td><td class="${color(a.c1m)}">${pct(a.c1m,1)}</td><td class="${color(a.c1a)}">${pct(a.c1a,1)}</td>
-        <td>${spark(a.spark)}</td><td>${chipSemaforo(a.et,a.nota)}</td><td>${esc(a.riesgo)}</td></tr>`;
+        <td>${spark(a.spark)}</td><td>${chipSemaforo(a.et,a.nota)}</td><td>${esc(a.riesgo)} <span class="enlaceFicha">Ver ficha →</span></td></tr>`;
       if(abierto===a.s){
         const raz = a.raz.map(([ok,t])=>`<div class="razon"><span>${ok===true?"✅":ok===false?"❌":"➖"}</span><span>${esc(t)}</span></div>`).join("");
         f += `<tr><td colspan="7" class="det"><div class="grid g3"><div>${raz}</div><div>
