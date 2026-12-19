@@ -96,6 +96,7 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
   </header>
   <nav id="pestanas">
     <button data-s="bot" class="activo">🤖 Mi bot</button>
+    <button data-s="lista">⭐ Mi lista</button>
     <button data-s="ideas">💡 Ideas</button>
     <button data-s="objetivo">🎯 Mi objetivo</button>
     <button data-s="stats">📊 Estadísticas</button>
@@ -108,6 +109,47 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
     <div class="card"><h3>Evolución del dinero</h3><p class="gris">La línea gris es el dinero con el que empezó.</p><div class="grafico"><canvas id="cCurva"></canvas></div></div>
     <div class="card"><h3>Activos que vigila</h3><div class="grid g3" id="botActivos"></div></div>
     <div class="card"><h3>Últimas operaciones</h3><div class="tabla"><table id="tablaOps"></table></div></div>
+  </section>
+
+  <section id="s-lista" class="seccion">
+    <div class="card">
+      <h2>Añadir a mi lista</h2>
+      <p class="gris">Tu lista se guarda solo en este navegador. Para pasarla al móvil usa "Copiar mi lista" abajo.</p>
+      <div class="filtros" style="align-items:center">
+        <input id="lBuscar" list="lOpciones" placeholder="Escribe un nombre o símbolo (ej. Santander, AAPL, Bitcoin)">
+        <datalist id="lOpciones"></datalist>
+        <select id="lTipo"><option value="tengo">Lo tengo</option><option value="vigilo">Lo vigilo</option></select>
+      </div>
+      <div class="filtros" id="lDatosCompra" style="align-items:center">
+        <label>Invertí <input id="lEuros" type="number" min="0" step="any" value="50" style="width:100px"> €</label>
+        <label>a un precio de <input id="lPrecio" type="number" min="0" step="any" style="width:120px"></label>
+        <label>el día <input id="lFecha" type="date"></label>
+      </div>
+      <p><button class="boton" style="width:auto" id="lAnadir">Añadir</button> <span id="lMsg" class="gris"></span></p>
+    </div>
+    <div class="card">
+      <h2>💼 Lo que tengo</h2>
+      <div class="grid g4" id="lKpis" style="margin-bottom:14px"></div>
+      <div class="grafico" id="lGraficoCaja" style="display:none"><canvas id="cLista"></canvas></div>
+      <div class="tabla" style="margin-top:14px"><table id="lTengo"></table></div>
+    </div>
+    <div class="card">
+      <h2>👀 Vigilando</h2>
+      <div class="tabla"><table id="lVigilo"></table></div>
+    </div>
+    <div class="card">
+      <h2>📰 Noticias de tu lista</h2>
+      <p class="gris">Las más recientes primero. 🟢 positiva · 🔴 negativa · ⚪ neutra (clasificadas automáticamente por palabras clave, en inglés; pueden fallar, léelas tú).</p>
+      <div id="lNoticias"></div>
+    </div>
+    <div class="card">
+      <h3>Pasar la lista a otro dispositivo</h3>
+      <p class="gris">Pulsa "Copiar mi lista", pégalo en un mensaje para ti y en el otro dispositivo pulsa "Pegar lista".</p>
+      <p><button class="boton" style="width:auto" id="lExportar">Copiar mi lista</button>
+         <button class="boton" style="width:auto" id="lImportarBtn">Pegar lista</button></p>
+      <textarea id="lImportar" style="display:none;width:100%;height:70px;background:var(--card2);color:var(--txt);border:1px solid var(--linea);border-radius:10px;padding:8px" placeholder="Pega aquí el código y pulsa otra vez Pegar lista"></textarea>
+      <p id="lMsg2" class="gris"></p>
+    </div>
   </section>
 
   <section id="s-ideas" class="seccion">
@@ -185,7 +227,9 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
     <div class="card">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:flex-start">
         <div><h1 id="fNombre"></h1><div class="gris" id="fSub"></div></div>
-        <div style="text-align:right"><div class="total" id="fPrecio"></div><div id="fiSemaforo"></div></div>
+        <div style="text-align:right"><div class="total" id="fPrecio"></div><div id="fiSemaforo"></div>
+          <div style="margin-top:8px"><button class="boton" style="width:auto;padding:8px 12px;font-size:14px" id="fVigilar">👀 Vigilar</button>
+          <button class="boton" style="width:auto;padding:8px 12px;font-size:14px" id="fLoTengo">💼 Lo tengo</button></div></div>
       </div>
       <div class="cambios" id="fCambios"></div>
     </div>
@@ -237,6 +281,13 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
       <p class="frase" id="pruebaFrase"></p>
       <div class="grid g4" id="pruebaKpis" style="margin-bottom:14px"></div>
       <div class="grafico"><canvas id="cPrueba"></canvas></div>
+    </div>
+    <div class="card" id="aciertoCard" style="display:none">
+      <h2>🔮 ¿Acierta la previsión de las fichas?</h2>
+      <p class="gris" id="aciertoNota"></p>
+      <div class="grid g4" id="aciertoKpis" style="margin-bottom:14px"></div>
+      <p class="frase" id="aciertoFrase"></p>
+      <div class="tabla"><table id="aciertoTabla"></table></div>
     </div>
   </section>
 
@@ -342,7 +393,7 @@ Chart.defaults.borderColor = "#2b3150";
 Chart.defaults.font.family = "Segoe UI, system-ui, sans-serif";
 Chart.defaults.animation = false;
 // Cada pestaña se dibuja al abrirla (un gráfico oculto no puede medir su tamaño)
-const PINTORES = {bot:()=>pintarBot(), ideas:()=>{pintarIdeas(); pintarBuscador();}, objetivo:()=>pintarObjetivo(), ficha:()=>{}, stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
+const PINTORES = {bot:()=>pintarBot(), ideas:()=>{pintarIdeas(); pintarBuscador();}, objetivo:()=>pintarObjetivo(), ficha:()=>{}, lista:()=>pintarLista(), stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
 function grafico(id, cfg){ if(graficos[id]) graficos[id].destroy(); graficos[id] = new Chart(document.getElementById(id), cfg); }
 const lila="#8b5cf6", azul="#38bdf8", amarillo="#f5b82e", verde="#22c55e", rojo="#ef4444", gris="#9aa0b8";
 
@@ -472,6 +523,38 @@ function pintarPrueba(){
   sel.innerHTML = lista.map((a,k)=>`<option value="${k}">${esc(a.nombre)}</option>`).join("");
   sel.onchange = ()=>pruebaDe(lista[sel.value]);
   if(lista.length) pruebaDe(lista[0]);
+  pintarAcierto();
+}
+
+function pintarAcierto(){
+  const A = D.acierto; if(!A || !A.por_plazo) return;
+  document.getElementById("aciertoCard").style.display = "";
+  const p3 = A.por_plazo["3m"]||{}, p1 = A.por_plazo["1a"]||{};
+  const n = Object.values(A.por_plazo).reduce((s,x)=>s+(x.n||0),0);
+  document.getElementById("aciertoNota").textContent =
+    `Prueba "a ciegas" (${A.fecha}): ${A.activos} activos, cada 2 semanas durante 10 años. En cada fecha la previsión solo veía el pasado; luego se comparó con lo que pasó de verdad (${n.toLocaleString("es-ES")} pruebas). Se repite una vez al mes.`;
+  document.getElementById("aciertoKpis").innerHTML =
+    kpi("Dentro del abanico (3 meses)", `${num(p3.dentro_rango,0)}%`, "lo ideal sería 80%") +
+    kpi("Dentro del abanico (1 año)", `${num(p1.dentro_rango,0)}%`, "lo ideal sería 80%") +
+    kpi("Si decía 'sube' (1 año)", `${num(p1.subio_si_prevision_alcista,0)}%`, "veces que subió de verdad") +
+    kpi("Subió sin mirar nada (1 año)", `${num(p1.subio_total,0)}%`, "lo normal en cualquier fecha");
+  const ventaja = (p1.subio_si_prevision_alcista||0) - (p1.subio_total||0);
+  document.getElementById("aciertoFrase").innerHTML =
+    `<b>En resumen:</b> el abanico de precios es bastante fiable para saber <b>qué subidas y bajadas son normales</b>. ` +
+    (Math.abs(ventaja) < 5 ? `Pero para adivinar <b>si va a subir o bajar</b> no ayuda: acierta casi lo mismo que no mirar nada (diferencia de ${num(ventaja,1)} puntos). ` : `Cuando decía "sube" acertó ${num(ventaja,1)} puntos más que no mirar nada. `) +
+    (()=>{ const s=p1.semaforo||{}, d=(s.Favorable&&s.Desfavorable)?s.Favorable.subio-s.Desfavorable.subio:0;
+      return d >= 5 ? `Los activos en 🟢 subieron ${num(d,1)} puntos más a menudo que los 🔴.` : `El semáforo tampoco separó bien a los que luego subieron de los que bajaron (🟢 ${num(s.Favorable?.subio,0)}% frente a 🔴 ${num(s.Desfavorable?.subio,0)}%).`; })();
+  const filas = [["Plazo", A.por_plazo], ["Mercado (1 año)", A.por_mercado||{}]];
+  let t = `<tr><th></th><th>Pruebas</th><th>Dentro del abanico</th><th>Subió (sin mirar)</th><th>Subió si decía "sube"</th><th>🟢 subió</th><th>🔴 subió</th></tr>`;
+  const nombre = {"3m":"3 meses","6m":"6 meses","1a":"1 año"};
+  for(const [tit, grupo] of filas){
+    t += `<tr><td colspan="7" class="gris"><b>${tit}</b></td></tr>`;
+    for(const [k,x] of Object.entries(grupo)){
+      const s = x.semaforo||{};
+      t += `<tr><td>${esc(nombre[k]||k)}</td><td>${(x.n||0).toLocaleString("es-ES")}</td><td>${num(x.dentro_rango,0)}%</td><td>${num(x.subio_total,0)}%</td><td>${num(x.subio_si_prevision_alcista,0)}%</td><td>${s.Favorable?num(s.Favorable.subio,0)+"%":"–"}</td><td>${s.Desfavorable?num(s.Desfavorable.subio,0)+"%":"–"}</td></tr>`;
+    }
+  }
+  document.getElementById("aciertoTabla").innerHTML = t;
 }
 
 function pruebaDe(a){
@@ -673,6 +756,8 @@ async function abrirFicha(simbolo){
   const act = document.querySelector("nav button.activo");
   if(act) pestanaAnterior = act.dataset.s;
   const a = D.buscador.activos.find(x=>x.s===simbolo); if(!a) return;
+  fichaActual = a;
+  document.getElementById("fVigilar").textContent = leerLista().some(x=>x.s===a.s && x.tipo==="vigilo") ? "✓ Vigilando" : "👀 Vigilar";
   mostrarPestana("ficha");
   document.getElementById("fNombre").textContent = a.n;
   document.getElementById("fSub").textContent = `${a.s} · ${a.m} · ${a.sec}`;
@@ -753,12 +838,15 @@ function pintarFicha(a, f){
   if(f.cruce) (f.cruce.tipo==="dorado"?favor:contra).push(f.cruce.tipo==="dorado"?"Último cruce de medias: dorado":"Último cruce de medias: de la muerte");
   (a.vol<35?favor:a.vol>=70?contra:[]).push(`Riesgo ${a.riesgo.toLowerCase()} (se mueve ${num(a.vol,0)}% al año)`);
   if(a.dd<=-60) contra.push(`Llegó a caer ${pct(a.dd,0)} desde un máximo`);
+  const nts = (f.not||[]), npos = nts.filter(n=>n.to>0).length, nneg = nts.filter(n=>n.to<0).length;
+  if(npos>nneg) favor.push(`Noticias recientes con tono positivo (${npos} positivas, ${nneg} negativas)`);
+  else if(nneg>npos) contra.push(`Noticias recientes con tono negativo (${nneg} negativas, ${npos} positivas)`);
   const veredicto = favor.length>contra.length+1 ? ["verde","Más señales a favor que en contra"] : contra.length>favor.length+1 ? ["rojo","Más señales en contra que a favor"] : ["amarillo","Señales mezcladas"];
   document.getElementById("fResumen").innerHTML =
     `<p class="frase"><b class="${veredicto[0]}">${veredicto[1]}</b> <span class="gris">(${favor.length} a favor, ${contra.length} en contra)</span></p>
      <div class="grid g3"><div>${favor.map(t=>`<div class="razon"><span>✅</span><span>${esc(t)}</span></div>`).join("")||'<p class="gris">Ninguna</p>'}</div>
      <div>${contra.map(t=>`<div class="razon"><span>❌</span><span>${esc(t)}</span></div>`).join("")||'<p class="gris">Ninguna</p>'}</div></div>
-     <p class="gris">Esto no es una recomendación de compra ni de venta: solo junta pistas. Las noticias no se puntúan, léelas tú abajo.</p>`;
+     <p class="gris">Esto no es una recomendación de compra ni de venta: solo junta pistas. El tono de las noticias se calcula automáticamente y puede fallar: léelas tú abajo.</p>`;
   // --- Estadísticas ---
   document.getElementById("fStats").innerHTML =
     kpi("Nivel de riesgo", esc(a.riesgo), `se mueve ${num(a.vol,0)}% al año`) +
@@ -769,8 +857,165 @@ function pintarFicha(a, f){
   const nots = f.not || [];
   document.getElementById("fNoticias").innerHTML = nots.length ? nots.map(n=>`<div class="noticia">
       ${n.u ? `<a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer">${esc(n.ti)}</a>` : `<b>${esc(n.ti)}</b>`}
-      <div class="mini">${esc(n.fu)} · ${esc(n.fe)}</div>${n.re?`<div style="font-size:14px;margin-top:4px">${esc(n.re)}</div>`:""}</div>`).join("")
+      <div class="mini">${tonoChip(n.to)} ${esc(n.fu)} · ${esc(n.fe)}</div>${n.re?`<div style="font-size:14px;margin-top:4px">${esc(n.re)}</div>`:""}</div>`).join("")
     : `<p class="gris">${a.ex ? "No hay noticias recientes para este activo." : "Aún no se han cargado (se van cargando poco a poco, vuelve en unas horas)."}</p>`;
+}
+// ---------------- Mi lista (se guarda en este navegador) ----------------
+const CLAVE_LISTA = "mi_lista_v1";
+let fichaActual = null, listaLista = false, borrado = null;
+function tonoChip(t){ return t>0 ? "🟢" : t<0 ? "🔴" : "⚪"; }
+function leerLista(){ try{ return JSON.parse(localStorage.getItem(CLAVE_LISTA)) || []; }catch(e){ return []; } }
+function guardarLista(l){ localStorage.setItem(CLAVE_LISTA, JSON.stringify(l)); }
+function activo(s){ return D.buscador ? D.buscador.activos.find(x=>x.s===s) : null; }
+function hoyISO(){ return new Date().toISOString().slice(0,10); }
+function anadir(item){
+  const l = leerLista().filter(x=>!(x.s===item.s && x.tipo===item.tipo && item.tipo==="vigilo"));
+  l.push(item); guardarLista(l);
+}
+document.getElementById("fVigilar").addEventListener("click", ()=>{
+  if(!fichaActual) return; anadir({s:fichaActual.s, tipo:"vigilo"});
+  document.getElementById("fVigilar").textContent = "✓ Vigilando";
+});
+document.getElementById("fLoTengo").addEventListener("click", ()=>{
+  if(!fichaActual) return; mostrarPestana("lista");
+  document.getElementById("lBuscar").value = `${fichaActual.n} (${fichaActual.s})`;
+  document.getElementById("lTipo").value = "tengo"; prepararCompra();
+  document.getElementById("lEuros").focus();
+});
+function simboloEscrito(){
+  const t = document.getElementById("lBuscar").value.trim(), m = t.match(/\(([^()]+)\)\s*$/);
+  const s = m ? m[1] : t.toUpperCase();
+  return activo(s) || D.buscador.activos.find(a=>a.n.toLowerCase()===t.toLowerCase());
+}
+function prepararCompra(){
+  const tengo = document.getElementById("lTipo").value==="tengo";
+  document.getElementById("lDatosCompra").style.display = tengo ? "flex" : "none";
+  const a = simboloEscrito();
+  if(!document.getElementById("lFecha").value) document.getElementById("lFecha").value = hoyISO();
+  if(a && tengo && !document.getElementById("lPrecio").dataset.tocado)
+    document.getElementById("lPrecio").value = precioEnFecha(a, document.getElementById("lFecha").value);
+}
+// Precio aproximado (cierre semanal) en la fecha de compra; si no hay datos, el actual.
+function precioEnFecha(a, fecha){
+  const f = FICHAS && FICHAS[a.s];
+  if(!f || !f.w || !fecha || fecha >= hoyISO()) return a.p;
+  const j = Math.round((new Date(fecha) - new Date(f.w0)) / (7*864e5));
+  return (j >= 0 && j < f.w.length && f.w[j] > 0) ? +f.w[j].toPrecision(6) : a.p;
+}
+async function pintarLista(){
+  const msg = document.getElementById("lMsg");
+  if(!D.buscador){ msg.textContent = "Necesita el buscador, que aún se está preparando."; return; }
+  if(!listaLista){
+    listaLista = true;
+    document.getElementById("lOpciones").innerHTML = D.buscador.activos.map(a=>`<option value="${esc(a.n)} (${esc(a.s)})">`).join("");
+    ["lBuscar","lTipo","lFecha"].forEach(id=>document.getElementById(id).addEventListener("input", prepararCompra));
+    cargarFichas().then(prepararCompra).catch(()=>{});
+    document.getElementById("lPrecio").addEventListener("input", e=>{ e.target.dataset.tocado = "1"; });
+    document.getElementById("lAnadir").addEventListener("click", ()=>{
+      const a = simboloEscrito();
+      if(!a){ msg.textContent = "No encuentro ese activo. Elige uno de la lista que aparece al escribir."; return; }
+      const tipo = document.getElementById("lTipo").value;
+      if(tipo==="tengo"){
+        const euros = parseFloat(document.getElementById("lEuros").value), precio = parseFloat(document.getElementById("lPrecio").value);
+        if(!(euros>0) || !(precio>0)){ msg.textContent = "Pon cuánto invertiste y a qué precio."; return; }
+        anadir({s:a.s, tipo, euros, precio, fecha: document.getElementById("lFecha").value || hoyISO()});
+      } else anadir({s:a.s, tipo});
+      msg.textContent = `Añadido: ${a.n}.`;
+      document.getElementById("lBuscar").value = ""; delete document.getElementById("lPrecio").dataset.tocado;
+      pintarLista();
+    });
+    const clicTabla = e=>{
+      const b = e.target.closest("[data-quitar]"); if(!b) return;
+      const l = leerLista(); borrado = l.splice(Number(b.dataset.quitar),1)[0]; guardarLista(l);
+      msg.innerHTML = `Quitado. <span class="enlaceFicha" id="lDeshacer">Deshacer</span>`; pintarLista();
+    };
+    document.getElementById("lTengo").addEventListener("click", clicTabla);
+    document.getElementById("lVigilo").addEventListener("click", clicTabla);
+    msg.addEventListener("click", e=>{ if(e.target.id==="lDeshacer" && borrado){ const l=leerLista(); l.push(borrado); guardarLista(l); borrado=null; msg.textContent="Recuperado."; pintarLista(); } });
+    document.getElementById("lExportar").addEventListener("click", async ()=>{
+      const codigo = btoa(unescape(encodeURIComponent(JSON.stringify(leerLista()))));
+      try{ await navigator.clipboard.writeText(codigo); document.getElementById("lMsg2").textContent = "Copiado. Pégalo en el otro dispositivo con \"Pegar lista\"."; }
+      catch(e){ const t=document.getElementById("lImportar"); t.style.display="block"; t.value=codigo; document.getElementById("lMsg2").textContent = "Copia este código a mano:"; }
+    });
+    document.getElementById("lImportarBtn").addEventListener("click", ()=>{
+      const t = document.getElementById("lImportar");
+      if(t.style.display!=="block" || !t.value.trim()){ t.style.display="block"; t.value=""; t.focus(); return; }
+      try{
+        const nueva = JSON.parse(decodeURIComponent(escape(atob(t.value.trim()))));
+        if(!Array.isArray(nueva)) throw 0;
+        const limpia = nueva.filter(x=>x && typeof x.s==="string" && (x.tipo==="tengo"||x.tipo==="vigilo"))
+          .map(x=>x.tipo==="tengo" ? {s:x.s, tipo:"tengo", euros:Number(x.euros)||0, precio:Number(x.precio)||0, fecha:String(x.fecha||"").slice(0,10)} : {s:x.s, tipo:"vigilo"});
+        guardarLista(leerLista().concat(limpia)); t.style.display="none";
+        document.getElementById("lMsg2").textContent = `Añadidos ${limpia.length} elementos.`; pintarLista();
+      }catch(e){ document.getElementById("lMsg2").textContent = "Ese código no es válido."; }
+    });
+  }
+  prepararCompra();
+  const l = leerLista();
+  // --- Lo que tengo ---
+  let inv=0, val=0, dia=0;
+  const filasT = l.map((x,i)=>[x,i]).filter(([x])=>x.tipo==="tengo").map(([x,i])=>{
+    const a = activo(x.s); if(!a) return `<tr><td>${esc(x.s)}</td><td colspan="7" class="gris">Ya no está en el buscador</td><td><span class="enlaceFicha" data-quitar="${i}">Quitar</span></td></tr>`;
+    const v = x.euros * a.p / x.precio, g = v - x.euros; inv += x.euros; val += v; dia += v - v/(1+(a.c1d||0)/100);
+    return `<tr><td><b class="enlaceFicha" data-ficha="${esc(a.s)}">${esc(a.n)}</b><div class="mini">${esc(a.s)} · desde ${esc(x.fecha)}</div></td>
+      <td>${num(x.euros)} €</td><td><b>${num(v)} €</b></td><td class="${color(g)}">${g>=0?"+":""}${num(g)} € (${pct(g/x.euros*100,1)})</td>
+      <td>${precio(x.precio)} → ${precio(a.p)}</td><td class="${color(a.c1d)}">${pct(a.c1d,1)}</td><td>${chipSemaforo(a.et,a.nota)}</td>
+      <td>${spark(a.spark)}</td><td><span class="enlaceFicha" data-quitar="${i}">Quitar</span></td></tr>`;
+  });
+  document.getElementById("lTengo").innerHTML = filasT.length ?
+    "<tr><th>Activo</th><th>Invertido</th><th>Vale ahora</th><th>Ganancia</th><th>Precio compra → ahora</th><th>Hoy</th><th>Semáforo</th><th>Últimos meses</th><th></th></tr>" + filasT.join("")
+    : `<tr><td class="gris">Aún no has añadido nada. Usa el formulario de arriba o el botón "💼 Lo tengo" en la ficha de un activo.</td></tr>`;
+  document.getElementById("lKpis").innerHTML = filasT.length ?
+    kpi("Invertido", num(inv)+" €") + kpi("Vale ahora", num(val)+" €", "", color(val-inv)) +
+    kpi("Ganancia total", `${val-inv>=0?"+":""}${num(val-inv)} €`, pct((val/inv-1)*100,1), color(val-inv)) +
+    kpi("Hoy", `${dia>=0?"+":""}${num(dia)} €`, "cambio del último día", color(dia)) : "";
+  // --- Vigilando ---
+  const filasV = l.map((x,i)=>[x,i]).filter(([x])=>x.tipo==="vigilo").map(([x,i])=>{
+    const a = activo(x.s); if(!a) return "";
+    return `<tr><td><b class="enlaceFicha" data-ficha="${esc(a.s)}">${esc(a.n)}</b><div class="mini">${esc(a.s)} · ${esc(a.m)}</div></td>
+      <td>${precio(a.p)}</td><td class="${color(a.c1d)}">${pct(a.c1d,1)}</td><td class="${color(a.c1m)}">${pct(a.c1m,1)}</td>
+      <td>${spark(a.spark)}</td><td>${chipSemaforo(a.et,a.nota)}</td><td><span class="enlaceFicha" data-quitar="${i}">Quitar</span></td></tr>`;
+  });
+  document.getElementById("lVigilo").innerHTML = filasV.length ?
+    "<tr><th>Activo</th><th>Precio</th><th>Hoy</th><th>1 mes</th><th>Últimos meses</th><th>Semáforo</th><th></th></tr>" + filasV.join("")
+    : `<tr><td class="gris">Nada todavía. En la ficha de cualquier activo pulsa "👀 Vigilar".</td></tr>`;
+  // --- Gráfico y noticias (necesitan las fichas) ---
+  let F = null;
+  try{ F = await cargarFichas(); }catch(e){}
+  const tengo = l.filter(x=>x.tipo==="tengo" && activo(x.s));
+  if(F && tengo.length){
+    const ref = F[tengo[0].s];
+    if(ref && ref.w){
+      const inicio = new Date(ref.w0), n = ref.w.length, etiquetas=[], total=Array(n).fill(null), invertido=Array(n).fill(null);
+      for(let i=0;i<n;i++){
+        const d = new Date(inicio.getTime()+i*7*864e5); etiquetas.push(d.toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"2-digit"}));
+        let v=0, c=0, alguno=false;
+        tengo.forEach(x=>{
+          const w = F[x.s] && F[x.s].w; if(!w) return;
+          const j = i - (n - w.length); if(j<0) return;
+          if(d >= new Date(x.fecha)){ v += x.euros * w[j] / x.precio; c += x.euros; alguno=true; }
+        });
+        if(alguno){ total[i]=v; invertido[i]=c; }
+      }
+      if(total.filter(x=>x!==null).length >= 2){
+        document.getElementById("lGraficoCaja").style.display = "block";
+        grafico("cLista", {type:"line", data:{labels:etiquetas, datasets:[
+          {label:"Vale (semanal)", data:total, borderColor:lila, backgroundColor:"#8b5cf633", fill:true, pointRadius:0, spanGaps:false},
+          {label:"Invertido", data:invertido, borderColor:gris, borderDash:[5,5], pointRadius:0}]},
+          options:{maintainAspectRatio:false, interaction:{mode:"index",intersect:false}, scales:{x:{ticks:{maxTicksLimit:8}}, y:{ticks:{callback:v=>v+" €"}}}}});
+      } else document.getElementById("lGraficoCaja").style.display = "none";
+    }
+  } else document.getElementById("lGraficoCaja").style.display = "none";
+  const simbolos = [...new Set(l.map(x=>x.s))];
+  const noticias = [];
+  if(F) simbolos.forEach(s=>{ const a=activo(s); (F[s]&&F[s].not||[]).forEach(n=>noticias.push([a?a.n:s, s, n])); });
+  noticias.sort((x,y)=> (y[2].fe||"").localeCompare(x[2].fe||""));
+  document.getElementById("lNoticias").innerHTML = !simbolos.length ? `<p class="gris">Añade activos a tu lista para ver aquí sus noticias.</p>`
+    : !noticias.length ? `<p class="gris">Aún no hay noticias cargadas para tu lista (se cargan poco a poco).</p>`
+    : noticias.slice(0,40).map(([nom,s,n])=>`<div class="noticia">
+        ${n.u ? `<a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer">${esc(n.ti)}</a>` : `<b>${esc(n.ti)}</b>`}
+        <div class="mini">${tonoChip(n.to)} <span class="enlaceFicha" data-ficha="${esc(s)}">${esc(nom)}</span> · ${esc(n.fu)} · ${esc(n.fe)}</div>
+        ${n.re?`<div style="font-size:14px;margin-top:4px">${esc(n.re)}</div>`:""}</div>`).join("");
 }
 </script>
 </body>

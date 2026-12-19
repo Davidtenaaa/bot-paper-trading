@@ -9,13 +9,15 @@ import os
 import time
 from datetime import datetime
 
+import re
+
 import yfinance as yf
 
 import panel
 
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 ARCHIVO = os.path.join(CARPETA, "cache", "extra.cifrado")
-POR_REVISION = 12
+POR_REVISION = 25   # ~25 cada 15 min: cada activo se refresca unas 4 veces al día
 
 
 def leer(password):
@@ -35,6 +37,18 @@ def guardar(datos, password):
     os.makedirs(os.path.dirname(ARCHIVO), exist_ok=True)
     with open(ARCHIVO, "w", encoding="utf-8") as f:
         json.dump(panel.cifrar(panel.a_json(datos), password, comprimir=True), f)
+
+
+# Tono de la noticia por palabras clave (en inglés). Es una aproximación sencilla: puede fallar.
+POSITIVAS = r"beats?|surges?|soars?|jumps?|rall(y|ies)|record high|upgraded?|raises? (guidance|forecast|outlook)|strong(er)?|growth|profits?|gains?|outperform|bullish|approv(al|ed)|wins?|partnership|expands?|boosts?|rebounds?|tops? estimates|buyback|dividend (hike|increase)|breakthrough|optimis(m|tic)"
+NEGATIVAS = r"miss(es|ed)?|plunges?|plummets?|drops?|falls?|slumps?|tumbles?|sinks?|downgraded?|cuts? (guidance|forecast|outlook|jobs)|lawsuits?|probe|investigation|fraud|recalls?|layoffs?|bearish|loss(es)?|warns?|warning|weak(er|ness)?|declines?|sell-?off|crash(es)?|bankrupt(cy)?|delays?|fined?|sanctions?|hack(ed)?|tariffs?|recession|fears?|slowdown"
+
+
+def tono(texto):
+    t = texto.lower()
+    pos = len(re.findall(rf"\b({POSITIVAS})\b", t))
+    neg = len(re.findall(rf"\b({NEGATIVAS})\b", t))
+    return 1 if pos > neg else -1 if neg > pos else 0
 
 
 def url_segura(n):
@@ -72,7 +86,8 @@ def recoger(simbolo, con_analistas=True):
             titulo = (c.get("title") or "").strip()
             if not titulo:
                 continue
-            noticias.append({"ti": titulo[:180], "re": (c.get("summary") or "")[:220],
+            resumen = c.get("summary") or ""
+            noticias.append({"ti": titulo[:180], "re": resumen[:220], "to": tono(titulo + " " + resumen),
                              "fu": ((c.get("provider") or {}).get("displayName") or "")[:40],
                              "fe": (c.get("pubDate") or "")[:10], "u": url_segura(c)})
             if len(noticias) == 4:

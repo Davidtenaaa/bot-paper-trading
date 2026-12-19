@@ -265,6 +265,10 @@ def generar(est, password):
             a["ex"] = a["s"] in info          # ¿hay ya analistas/noticias?
     datos["buscador"] = buscador
     datos["fichas_v"] = str(int(datetime.now().timestamp()))
+    ruta_ac = os.path.join(CARPETA, "cache", "acierto.json")
+    if os.path.exists(ruta_ac):
+        with open(ruta_ac, encoding="utf-8") as f:
+            datos["acierto"] = json.load(f)
     os.makedirs(os.path.join(CARPETA, "docs"), exist_ok=True)
     with open(os.path.join(CARPETA, "docs", "fichas.dat"), "w", encoding="utf-8") as f:
         json.dump(cifrar(a_json(fichas), password, comprimir=True), f)
