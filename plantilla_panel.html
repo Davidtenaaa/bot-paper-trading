@@ -51,7 +51,7 @@ select{background:var(--card2);color:var(--txt);border:1px solid var(--linea);bo
 .boton{background:var(--lila);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;width:100%}
 #panel{display:none}
 .filtros{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.filtros input{flex:1 1 240px;background:var(--card2);color:var(--txt);border:1px solid var(--linea);border-radius:10px;padding:9px 12px;font-size:15px}
+.filtros input, .filtros label input{flex:1 1 240px;background:var(--card2);color:var(--txt);border:1px solid var(--linea);border-radius:10px;padding:9px 12px;font-size:15px}
 #tablaBuscador tr.fila{cursor:pointer} #tablaBuscador tr.fila:hover{background:var(--card2)}
 #tablaBuscador td.det{background:var(--card2);padding:12px 16px}
 summary{cursor:pointer}
@@ -88,6 +88,7 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
   <nav id="pestanas">
     <button data-s="bot" class="activo">🤖 Mi bot</button>
     <button data-s="ideas">💡 Ideas</button>
+    <button data-s="objetivo">🎯 Mi objetivo</button>
     <button data-s="stats">📊 Estadísticas</button>
     <button data-s="prueba">🧪 ¿Funciona el bot?</button>
     <button data-s="ayuda">📖 Cómo leer esto</button>
@@ -132,6 +133,36 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
       </div>
     </div>
     <details class="card"><summary><b>Los 6 activos del bot</b> <span class="gris">(detalle)</span></summary><div class="grid g3" id="ideas" style="margin-top:14px"></div></details>
+  </section>
+
+  <section id="s-objetivo" class="seccion">
+    <div class="aviso">🎯 Esto <b>no te dice qué comprar</b>: cuenta lo que pasó en el pasado con cada activo para que veas qué objetivos son realistas y cuánto riesgo hay detrás. El futuro puede ser muy distinto.</div>
+    <div class="card">
+      <h2>¿Qué quieres conseguir?</h2>
+      <div class="filtros" style="align-items:center">
+        <label>Tengo <input id="oDinero" type="number" min="1" value="50" style="width:90px"> €</label>
+        <label>y quiero ganar <input id="oGanar" type="number" min="1" value="20" style="width:90px"> €</label>
+        <label>en <select id="oPlazo"><option value="3m">3 meses</option><option value="6m">6 meses</option><option value="1a" selected>1 año</option><option value="2a">2 años</option></select></label>
+      </div>
+      <div class="filtros">
+        <select id="oMercado"><option value="">Todos los mercados</option></select>
+        <select id="oRiesgo">
+          <option value="100">Me da igual si puedo perder</option>
+          <option value="30">Que pierda dinero menos de 3 de cada 10 veces</option>
+          <option value="20">Que pierda dinero menos de 2 de cada 10 veces</option>
+          <option value="10">Que pierda dinero menos de 1 de cada 10 veces</option>
+        </select>
+      </div>
+      <p class="frase" id="oFrase"></p>
+      <div class="grid g4" id="oKpis"></div>
+    </div>
+    <div class="card">
+      <h3>Activos donde más veces se consiguió</h3>
+      <p class="gris">"De cada 10 veces" = mirando todos los días del pasado en que podrías haber comprado y esperado ese plazo. Pulsa una fila para ver más.</p>
+      <div class="tabla"><table id="oTabla"></table></div>
+      <p style="text-align:center"><button class="boton" style="width:auto" id="oVerMas">Ver más</button></p>
+      <p class="gris">⚠️ Ojo: lo que más subió en el pasado suele aparecer arriba, y eso no significa que vuelva a pasar. Fíjate también en cuántas veces se perdió dinero y en el "mal caso".</p>
+    </div>
   </section>
 
   <section id="s-stats" class="seccion">
@@ -256,7 +287,7 @@ Chart.defaults.borderColor = "#2b3150";
 Chart.defaults.font.family = "Segoe UI, system-ui, sans-serif";
 Chart.defaults.animation = false;
 // Cada pestaña se dibuja al abrirla (un gráfico oculto no puede medir su tamaño)
-const PINTORES = {bot:()=>pintarBot(), ideas:()=>{pintarIdeas(); pintarBuscador();}, stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
+const PINTORES = {bot:()=>pintarBot(), ideas:()=>{pintarIdeas(); pintarBuscador();}, objetivo:()=>pintarObjetivo(), stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
 function grafico(id, cfg){ if(graficos[id]) graficos[id].destroy(); graficos[id] = new Chart(document.getElementById(id), cfg); }
 const lila="#8b5cf6", azul="#38bdf8", amarillo="#f5b82e", verde="#22c55e", rojo="#ef4444", gris="#9aa0b8";
 
@@ -469,11 +500,84 @@ function tabla(){
           <div class="razon">📈 En el pasado subió en un mes <b>${num(a.prob/10,0)} de cada 10</b> veces</div>
           <div class="razon">🚀 Ganó +10% o más en un mes el <b>${num(a.p10,0)}%</b> de las veces</div>
           <div class="razon">⚠️ Perdió -10% o más en un mes el <b>${num(a.m10,0)}%</b> de las veces</div>
-          <div class="razon">📉 Peor caída en 2 años: <b class="rojo">${pct(a.dd,0)}</b> · se mueve ${num(a.vol,0)}% al año</div>
-          <div class="mini">Calculado con los últimos 2 años. No es una predicción.</div></div></div></td></tr>`;
+          <div class="razon">📉 Peor caída en ${num(a.anios,0)} años: <b class="rojo">${pct(a.dd,0)}</b> · se mueve ${num(a.vol,0)}% al año</div>
+          <div class="mini">Calculado con los últimos ${num(a.anios,0)} años. No es una predicción.</div></div></div></td></tr>`;
       }
       return f;
     }).join("");
+}
+// ---------------- Mi objetivo ----------------
+let oMostrar = 30, oAbierto = null, objetivoListo = false;
+function probMayor(q, t){            // % de veces que la rentabilidad fue >= t
+  if(!q) return null;
+  if(t <= q[0]) return 100;
+  if(t > q[20]) return 0;
+  for(let i=1;i<=20;i++){
+    if(t <= q[i]){ const f = (i-1 + (q[i]===q[i-1] ? 1 : (t-q[i-1])/(q[i]-q[i-1]))) * 5; return 100 - f; }
+  }
+  return 0;
+}
+function de10(p){ return p===null ? "-" : `${num(p/10, p<10&&p>0 ? 1 : 0)} de cada 10`; }
+function pintarObjetivo(){
+  const Bq = D.buscador;
+  if(!Bq || !Bq.activos[0] || !Bq.activos[0].q){
+    document.getElementById("oFrase").textContent = "Esta sección se está preparando: los datos aparecen tras el próximo análisis diario.";
+    return;
+  }
+  if(!objetivoListo){
+    objetivoListo = true;
+    document.getElementById("oMercado").innerHTML += [...new Set(Bq.activos.map(a=>a.m))].sort().map(v=>`<option>${esc(v)}</option>`).join("");
+    ["oDinero","oGanar","oPlazo","oMercado","oRiesgo"].forEach(id=>document.getElementById(id).addEventListener("input", ()=>{oMostrar=30; oAbierto=null; calcularObjetivo();}));
+    document.getElementById("oVerMas").addEventListener("click", ()=>{oMostrar+=30; calcularObjetivo();});
+    document.getElementById("oTabla").addEventListener("click", e=>{
+      const tr=e.target.closest("tr.fila"); if(!tr) return;
+      oAbierto = oAbierto===tr.dataset.s ? null : tr.dataset.s; calcularObjetivo();
+    });
+  }
+  calcularObjetivo();
+}
+function calcularObjetivo(){
+  const Bq = D.buscador, v = id=>document.getElementById(id).value;
+  const dinero = Math.max(1, parseFloat(v("oDinero"))||50), ganar = Math.max(0.01, parseFloat(v("oGanar"))||20);
+  const plazo = v("oPlazo"), objetivo = ganar/dinero*100, maxPerder = parseFloat(v("oRiesgo"));
+  const nombrePlazo = {"3m":"3 meses","6m":"6 meses","1a":"1 año","2a":"2 años"}[plazo];
+  const filas = Bq.activos.filter(a=>a.q && a.q[plazo] && (!v("oMercado")||a.m===v("oMercado"))).map(a=>{
+    const q = a.q[plazo];
+    return {a, q, exito: probMayor(q, objetivo), perder: 100 - probMayor(q, 0), mediana: q[10], malo: q[2], bueno: q[18]};
+  });
+  const total = filas.length;
+  const validas = filas.filter(f=>f.perder < maxPerder);
+  validas.sort((x,y)=>y.exito-x.exito || x.perder-y.perder);
+  const mayoria = filas.filter(f=>f.exito>=50).length, mayoriaSegura = filas.filter(f=>f.exito>=50 && f.perder<20).length;
+  const euros = p => num(dinero*(1+p/100)) + " €";
+  document.getElementById("oFrase").innerHTML =
+    `Quieres pasar de <b>${num(dinero)} €</b> a <b>${num(dinero+ganar)} €</b>, es decir, ganar un <b>${num(objetivo,0)}%</b> en <b>${esc(nombrePlazo)}</b>.`;
+  const ahorro = {"3m":0.5,"6m":1,"1a":2,"2a":4}[plazo];
+  document.getElementById("oKpis").innerHTML =
+    kpi("Activos donde se consiguió más de la mitad de las veces", `${mayoria} de ${total}`, "mirando el pasado", mayoria? "verde":"rojo") +
+    kpi("…y además perdiendo dinero menos de 2 de cada 10 veces", `${mayoriaSegura} de ${total}`, "objetivo con poco riesgo", mayoriaSegura? "verde":"rojo") +
+    kpi("Sin riesgo (cuenta de ahorro, ~2% al año)", euros(ahorro), `acabarías con esto en ${esc(nombrePlazo)}, aprox.`) +
+    kpi("Bolsa mundial de media (~8% al año)", euros({"3m":2,"6m":4,"1a":8,"2a":16.6}[plazo]), "media histórica, con años malos y buenos");
+  document.getElementById("oVerMas").style.display = validas.length>oMostrar ? "" : "none";
+  document.getElementById("oTabla").innerHTML =
+    "<tr><th>Activo</th><th>Lo consiguió</th><th>Perdió dinero</th><th>Normalmente acabarías con</th><th>Mal caso (1 de 10)</th><th>Buen caso (1 de 10)</th></tr>" +
+    (validas.slice(0,oMostrar).map(f=>{
+      const a=f.a;
+      let h = `<tr class="fila" data-s="${esc(a.s)}"><td><b>${esc(a.n)}</b><div class="mini">${esc(a.s)} · ${esc(a.m)} · riesgo ${esc(a.riesgo)}</div></td>
+        <td><b class="${f.exito>=50?"verde":f.exito>=25?"amarillo":"rojo"}">${de10(f.exito)}</b></td>
+        <td class="${f.perder>=30?"rojo":f.perder>=15?"amarillo":"verde"}">${de10(f.perder)}</td>
+        <td>${euros(f.mediana)}</td><td class="rojo">${euros(f.malo)}</td><td class="verde">${euros(f.bueno)}</td></tr>`;
+      if(oAbierto===a.s){
+        const filasPlazo = ["3m","6m","1a","2a"].filter(k=>a.q[k]).map(k=>{
+          const q=a.q[k], n={"3m":"3 meses","6m":"6 meses","1a":"1 año","2a":"2 años"}[k];
+          return `<tr><td>${n}</td><td>${de10(probMayor(q,objetivo))}</td><td>${de10(100-probMayor(q,0))}</td><td>${euros(q[10])}</td><td>${euros(q[0])}</td><td>${euros(q[20])}</td></tr>`;
+        }).join("");
+        h += `<tr><td colspan="6" class="det"><b>${esc(a.n)} con otros plazos</b> <span class="mini">(datos de ${num(a.anios,1)} años)</span>
+          <table style="margin-top:6px"><tr><th>Plazo</th><th>Lo consiguió</th><th>Perdió dinero</th><th>Normalmente</th><th>Lo peor que pasó</th><th>Lo mejor que pasó</th></tr>${filasPlazo}</table>
+          <div class="mini" style="margin-top:6px">Semáforo de hoy: ${chipSemaforo(a.et,a.nota)} · Peor caída: ${pct(a.dd,0)}</div></td></tr>`;
+      }
+      return h;
+    }).join("") || `<tr><td colspan="6" class="gris">Ningún activo cumple ese nivel de riesgo con este plazo. Prueba con un plazo más largo o un objetivo más pequeño.</td></tr>`);
 }
 </script>
 </body>

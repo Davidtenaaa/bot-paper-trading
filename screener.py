@@ -41,7 +41,7 @@ def descargar(simbolos):
     cierres = {}
     for i in range(0, len(simbolos), LOTE):
         lote = simbolos[i:i + LOTE]
-        df = yf.download(lote, period="2y", interval="1d", auto_adjust=True,
+        df = yf.download(lote, period="5y", interval="1d", auto_adjust=True,
                          progress=False, group_by="ticker", threads=True)
         for s in lote:
             try:
@@ -52,6 +52,21 @@ def descargar(simbolos):
                 pass
         time.sleep(2)
     return cierres
+
+
+HORIZONTES = {"3m": 91, "6m": 182, "1a": 365, "2a": 730}
+
+
+def reparto(close, dias):
+    """Percentiles 0,5,...,100 de la rentabilidad (%) tras 'dias', mirando todo el pasado."""
+    fechas = close.index
+    limite = fechas + pd.Timedelta(days=dias)
+    ok = limite <= fechas[-1]
+    if ok.sum() < 120:
+        return None
+    futuro = panel.precio_en(close, limite[ok])
+    ret = (futuro / close.values[ok] - 1) * 100
+    return [round(float(x), 1) for x in np.percentile(ret, range(0, 101, 5))]
 
 
 def analizar(fila, close):
@@ -69,8 +84,10 @@ def analizar(fila, close):
         "c1m": panel.cambio(close, 30), "c1a": panel.cambio(close, 365),
         "nota": i["nota"], "et": i["etiqueta"], "rsi": i["rsi"],
         "raz": [[r_["ok"], r_["texto"]] for r_ in i["razones"]],
-        "vol": round(vol, 1), "riesgo": st["riesgo"], "dd": st["peor_caida"],
+        "vol": round(vol, 1), "riesgo": st["riesgo"], "dd": st["peor_caida"],  # en todo el periodo descargado (hasta 5 años)
         "prob": st["prob_sube_30d"], "p10": st["prob_sube_10_30d"], "m10": st["prob_baja_10_30d"],
+        "anios": round(anios, 1),
+        "q": {k: reparto(close, d) for k, d in HORIZONTES.items()},
         "spark": [round(float(v), 6) for v in spark.values[::paso]],
     }
 
