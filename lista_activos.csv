@@ -1,0 +1,579 @@
+simbolo,nombre,mercado,sector
+MMM,3M,EE.UU.,Industria
+AOS,A. O. Smith,EE.UU.,Industria
+ABT,Abbott Laboratories,EE.UU.,Salud
+ABBV,AbbVie,EE.UU.,Salud
+ACN,Accenture,EE.UU.,Tecnología
+ADBE,Adobe Inc.,EE.UU.,Tecnología
+AMD,Advanced Micro Devices,EE.UU.,Tecnología
+AFL,Aflac,EE.UU.,Finanzas
+A,Agilent Technologies,EE.UU.,Salud
+APD,Air Products,EE.UU.,Materiales
+ABNB,Airbnb,EE.UU.,Consumo
+AKAM,Akamai Technologies,EE.UU.,Tecnología
+ALB,Albemarle Corporation,EE.UU.,Materiales
+ARE,Alexandria Real Estate Equities,EE.UU.,Inmobiliario
+ALGN,Align Technology,EE.UU.,Salud
+ALLE,Allegion,EE.UU.,Industria
+LNT,Alliant Energy,EE.UU.,Eléctricas
+ALL,Allstate,EE.UU.,Finanzas
+GOOGL,Alphabet Inc. (Class A),EE.UU.,Comunicación
+GOOG,Alphabet Inc. (Class C),EE.UU.,Comunicación
+MO,Altria,EE.UU.,Alimentación y hogar
+AMZN,Amazon,EE.UU.,Consumo
+AMCR,Amcor,EE.UU.,Materiales
+AEE,Ameren,EE.UU.,Eléctricas
+AEP,American Electric Power,EE.UU.,Eléctricas
+AXP,American Express,EE.UU.,Finanzas
+AIG,American International Group,EE.UU.,Finanzas
+AMT,American Tower,EE.UU.,Inmobiliario
+AWK,American Water Works,EE.UU.,Eléctricas
+AMP,Ameriprise Financial,EE.UU.,Finanzas
+AME,Ametek,EE.UU.,Industria
+AMGN,Amgen,EE.UU.,Salud
+APH,Amphenol,EE.UU.,Tecnología
+ADI,Analog Devices,EE.UU.,Tecnología
+AON,Aon plc,EE.UU.,Finanzas
+APA,APA Corporation,EE.UU.,Energía
+APO,Apollo Global Management,EE.UU.,Finanzas
+AAPL,Apple Inc.,EE.UU.,Tecnología
+AMAT,Applied Materials,EE.UU.,Tecnología
+APP,AppLovin,EE.UU.,Comunicación
+APTV,Aptiv,EE.UU.,Consumo
+ACGL,Arch Capital Group,EE.UU.,Finanzas
+ADM,Archer Daniels Midland,EE.UU.,Alimentación y hogar
+ARES,Ares Management,EE.UU.,Finanzas
+ANET,Arista Networks,EE.UU.,Tecnología
+AJG,Arthur J. Gallagher & Co.,EE.UU.,Finanzas
+AIZ,Assurant,EE.UU.,Finanzas
+T,AT&T,EE.UU.,Comunicación
+ATO,Atmos Energy,EE.UU.,Eléctricas
+ADSK,Autodesk,EE.UU.,Tecnología
+ADP,Automatic Data Processing,EE.UU.,Industria
+AZO,AutoZone,EE.UU.,Consumo
+AVY,Avery Dennison,EE.UU.,Materiales
+AXON,Axon Enterprise,EE.UU.,Industria
+BKR,Baker Hughes,EE.UU.,Energía
+BALL,Ball Corporation,EE.UU.,Materiales
+BAC,Bank of America,EE.UU.,Finanzas
+BAX,Baxter International,EE.UU.,Salud
+BDX,Becton Dickinson,EE.UU.,Salud
+BRK-B,Berkshire Hathaway,EE.UU.,Finanzas
+BBY,Best Buy,EE.UU.,Consumo
+BIIB,Biogen,EE.UU.,Salud
+BLK,BlackRock,EE.UU.,Finanzas
+BX,Blackstone Inc.,EE.UU.,Finanzas
+XYZ,"Block, Inc.",EE.UU.,Finanzas
+BE,Bloom Energy,EE.UU.,Industria
+BNY,BNY Mellon,EE.UU.,Finanzas
+BA,Boeing,EE.UU.,Industria
+BKNG,Booking Holdings,EE.UU.,Consumo
+BSX,Boston Scientific,EE.UU.,Salud
+BMY,Bristol Myers Squibb,EE.UU.,Salud
+AVGO,Broadcom,EE.UU.,Tecnología
+BR,Broadridge Financial Solutions,EE.UU.,Industria
+BRO,Brown & Brown,EE.UU.,Finanzas
+BF-B,Brown–Forman,EE.UU.,Alimentación y hogar
+BG,Bunge Global,EE.UU.,Alimentación y hogar
+BXP,"BXP, Inc.",EE.UU.,Inmobiliario
+CHRW,C.H. Robinson,EE.UU.,Industria
+CDNS,Cadence Design Systems,EE.UU.,Tecnología
+CPT,Camden Property Trust,EE.UU.,Inmobiliario
+COF,Capital One,EE.UU.,Finanzas
+CAH,Cardinal Health,EE.UU.,Salud
+CCL,Carnival Corporation,EE.UU.,Consumo
+CARR,Carrier Global,EE.UU.,Industria
+CVNA,Carvana,EE.UU.,Consumo
+CASY,Casey's,EE.UU.,Alimentación y hogar
+CAT,Caterpillar Inc.,EE.UU.,Industria
+CBOE,Cboe Global Markets,EE.UU.,Finanzas
+CBRE,CBRE Group,EE.UU.,Inmobiliario
+CDW,CDW Corporation,EE.UU.,Tecnología
+COR,Cencora,EE.UU.,Salud
+CNC,Centene Corporation,EE.UU.,Salud
+CNP,CenterPoint Energy,EE.UU.,Eléctricas
+CF,CF Industries,EE.UU.,Materiales
+CRL,Charles River Laboratories,EE.UU.,Salud
+SCHW,Charles Schwab Corporation,EE.UU.,Finanzas
+CHTR,Charter Communications,EE.UU.,Comunicación
+CVX,Chevron Corporation,EE.UU.,Energía
+CMG,Chipotle Mexican Grill,EE.UU.,Consumo
+CB,Chubb Limited,EE.UU.,Finanzas
+CHD,Church & Dwight,EE.UU.,Alimentación y hogar
+CIEN,Ciena,EE.UU.,Tecnología
+CI,Cigna,EE.UU.,Salud
+CINF,Cincinnati Financial,EE.UU.,Finanzas
+CTAS,Cintas,EE.UU.,Industria
+CSCO,Cisco,EE.UU.,Tecnología
+C,Citigroup,EE.UU.,Finanzas
+CFG,Citizens Financial Group,EE.UU.,Finanzas
+CLX,Clorox,EE.UU.,Alimentación y hogar
+CME,CME Group,EE.UU.,Finanzas
+CMS,CMS Energy,EE.UU.,Eléctricas
+KO,Coca-Cola Company (The),EE.UU.,Alimentación y hogar
+CTSH,Cognizant,EE.UU.,Tecnología
+COHR,Coherent Corp.,EE.UU.,Tecnología
+COIN,Coinbase,EE.UU.,Finanzas
+CL,Colgate-Palmolive,EE.UU.,Alimentación y hogar
+CMCSA,Comcast,EE.UU.,Comunicación
+FIX,Comfort Systems USA,EE.UU.,Industria
+COP,ConocoPhillips,EE.UU.,Energía
+ED,Consolidated Edison,EE.UU.,Eléctricas
+STZ,Constellation Brands,EE.UU.,Alimentación y hogar
+CEG,Constellation Energy,EE.UU.,Eléctricas
+COO,Cooper Companies (The),EE.UU.,Salud
+CPRT,Copart,EE.UU.,Industria
+GLW,Corning Inc.,EE.UU.,Tecnología
+CPAY,Corpay,EE.UU.,Finanzas
+CSGP,CoStar Group,EE.UU.,Inmobiliario
+COST,Costco,EE.UU.,Alimentación y hogar
+CRH,CRH plc,EE.UU.,Materiales
+CRWD,CrowdStrike,EE.UU.,Tecnología
+CCI,Crown Castle,EE.UU.,Inmobiliario
+CSX,CSX Corporation,EE.UU.,Industria
+CMI,Cummins,EE.UU.,Industria
+CVS,CVS Health,EE.UU.,Salud
+DHR,Danaher Corporation,EE.UU.,Salud
+DRI,Darden Restaurants,EE.UU.,Consumo
+DDOG,Datadog,EE.UU.,Tecnología
+DVA,DaVita,EE.UU.,Salud
+DECK,Deckers Brands,EE.UU.,Consumo
+DE,Deere & Company,EE.UU.,Industria
+DELL,Dell Technologies,EE.UU.,Tecnología
+DAL,Delta Air Lines,EE.UU.,Industria
+DVN,Devon Energy,EE.UU.,Energía
+DXCM,Dexcom,EE.UU.,Salud
+FANG,Diamondback Energy,EE.UU.,Energía
+DLR,Digital Realty,EE.UU.,Inmobiliario
+DG,Dollar General,EE.UU.,Alimentación y hogar
+DLTR,Dollar Tree,EE.UU.,Alimentación y hogar
+D,Dominion Energy,EE.UU.,Eléctricas
+DPZ,Domino's,EE.UU.,Consumo
+DASH,DoorDash,EE.UU.,Consumo
+DOV,Dover Corporation,EE.UU.,Industria
+DOW,Dow Inc.,EE.UU.,Materiales
+DHI,D. R. Horton,EE.UU.,Consumo
+DTE,DTE Energy,EE.UU.,Eléctricas
+DUK,Duke Energy,EE.UU.,Eléctricas
+DD,DuPont,EE.UU.,Industria
+ETN,Eaton Corporation,EE.UU.,Industria
+EBAY,eBay Inc.,EE.UU.,Consumo
+ECHO,EchoStar,EE.UU.,Comunicación
+ECL,Ecolab,EE.UU.,Materiales
+EIX,Edison International,EE.UU.,Eléctricas
+EW,Edwards Lifesciences,EE.UU.,Salud
+ELV,Elevance Health,EE.UU.,Salud
+EME,Emcor,EE.UU.,Industria
+EMR,Emerson Electric,EE.UU.,Industria
+ETR,Entergy,EE.UU.,Eléctricas
+EOG,EOG Resources,EE.UU.,Energía
+EQT,EQT Corporation,EE.UU.,Energía
+EFX,Equifax,EE.UU.,Industria
+EQIX,Equinix,EE.UU.,Inmobiliario
+ERIE,Erie Indemnity,EE.UU.,Finanzas
+ESS,Essex Property Trust,EE.UU.,Inmobiliario
+EL,Estée Lauder Companies (The),EE.UU.,Alimentación y hogar
+EG,Everest Group,EE.UU.,Finanzas
+EVRG,Evergy,EE.UU.,Eléctricas
+P,Everpure,EE.UU.,Tecnología
+ES,Eversource Energy,EE.UU.,Eléctricas
+EXC,Exelon,EE.UU.,Eléctricas
+EXE,Expand Energy,EE.UU.,Energía
+EXPE,Expedia Group,EE.UU.,Consumo
+EXPD,Expeditors International,EE.UU.,Industria
+EXR,Extra Space Storage,EE.UU.,Inmobiliario
+XOM,ExxonMobil,EE.UU.,Energía
+FFIV,"F5, Inc.",EE.UU.,Tecnología
+FDS,FactSet,EE.UU.,Finanzas
+FICO,Fair Isaac,EE.UU.,Tecnología
+FAST,Fastenal,EE.UU.,Industria
+FRT,Federal Realty Investment Trust,EE.UU.,Inmobiliario
+FDX,FedEx,EE.UU.,Industria
+FDXF,FedEx Freight,EE.UU.,Industria
+FERG,Ferguson Enterprises,EE.UU.,Industria
+FIS,Fidelity National Information Services,EE.UU.,Finanzas
+FITB,Fifth Third Bancorp,EE.UU.,Finanzas
+FSLR,First Solar,EE.UU.,Tecnología
+FE,FirstEnergy,EE.UU.,Eléctricas
+FISV,Fiserv,EE.UU.,Finanzas
+FLEX,Flex Ltd.,EE.UU.,Tecnología
+F,Ford Motor Company,EE.UU.,Consumo
+FTNT,Fortinet,EE.UU.,Tecnología
+FTV,Fortive,EE.UU.,Industria
+FOXA,Fox Corporation (Class A),EE.UU.,Comunicación
+FOX,Fox Corporation (Class B),EE.UU.,Comunicación
+BEN,Franklin Resources,EE.UU.,Finanzas
+FCX,Freeport-McMoRan,EE.UU.,Materiales
+GRMN,Garmin,EE.UU.,Consumo
+IT,Gartner,EE.UU.,Tecnología
+GE,GE Aerospace,EE.UU.,Industria
+GEHC,GE HealthCare,EE.UU.,Salud
+GEV,GE Vernova,EE.UU.,Industria
+GEN,Gen Digital,EE.UU.,Tecnología
+GNRC,Generac,EE.UU.,Industria
+GD,General Dynamics,EE.UU.,Industria
+GIS,General Mills,EE.UU.,Alimentación y hogar
+GM,General Motors,EE.UU.,Consumo
+GPC,Genuine Parts Company,EE.UU.,Consumo
+GILD,Gilead Sciences,EE.UU.,Salud
+GPN,Global Payments,EE.UU.,Finanzas
+GL,Globe Life,EE.UU.,Finanzas
+GDDY,GoDaddy,EE.UU.,Tecnología
+GS,Goldman Sachs,EE.UU.,Finanzas
+HAL,Halliburton,EE.UU.,Energía
+HIG,Hartford (The),EE.UU.,Finanzas
+HAS,Hasbro,EE.UU.,Consumo
+HCA,HCA Healthcare,EE.UU.,Salud
+DOC,Healthpeak Properties,EE.UU.,Inmobiliario
+HSIC,Henry Schein,EE.UU.,Salud
+HSY,Hershey Company (The),EE.UU.,Alimentación y hogar
+HPE,Hewlett Packard Enterprise,EE.UU.,Tecnología
+HLT,Hilton Worldwide,EE.UU.,Consumo
+HD,Home Depot (The),EE.UU.,Consumo
+HONA,Honeywell Aerospace,EE.UU.,Industria
+HON,Honeywell Technologies,EE.UU.,Industria
+HRL,Hormel Foods,EE.UU.,Alimentación y hogar
+HST,Host Hotels & Resorts,EE.UU.,Inmobiliario
+HWM,Howmet Aerospace,EE.UU.,Industria
+HPQ,HP Inc.,EE.UU.,Tecnología
+HUBB,Hubbell Incorporated,EE.UU.,Industria
+HUM,Humana,EE.UU.,Salud
+HBAN,Huntington Bancshares,EE.UU.,Finanzas
+HII,Huntington Ingalls Industries,EE.UU.,Industria
+IBM,IBM,EE.UU.,Tecnología
+IEX,IDEX Corporation,EE.UU.,Industria
+IDXX,Idexx Laboratories,EE.UU.,Salud
+ITW,Illinois Tool Works,EE.UU.,Industria
+ILMN,"Illumina, Inc.",EE.UU.,Salud
+INCY,Incyte,EE.UU.,Salud
+IR,Ingersoll Rand,EE.UU.,Industria
+PODD,Insulet Corporation,EE.UU.,Salud
+INTC,Intel,EE.UU.,Tecnología
+IBKR,Interactive Brokers,EE.UU.,Finanzas
+ICE,Intercontinental Exchange,EE.UU.,Finanzas
+IFF,International Flavors & Fragrances,EE.UU.,Materiales
+IP,International Paper,EE.UU.,Materiales
+INTU,Intuit,EE.UU.,Tecnología
+ISRG,Intuitive Surgical,EE.UU.,Salud
+IVZ,Invesco,EE.UU.,Finanzas
+INVH,Invitation Homes,EE.UU.,Inmobiliario
+IQV,IQVIA,EE.UU.,Salud
+IRM,Iron Mountain,EE.UU.,Inmobiliario
+JBHT,J.B. Hunt,EE.UU.,Industria
+JBL,Jabil,EE.UU.,Tecnología
+JKHY,Jack Henry & Associates,EE.UU.,Finanzas
+J,Jacobs Solutions,EE.UU.,Industria
+JNJ,Johnson & Johnson,EE.UU.,Salud
+JCI,Johnson Controls,EE.UU.,Industria
+JPM,JPMorgan Chase,EE.UU.,Finanzas
+KDP,Keurig Dr Pepper,EE.UU.,Alimentación y hogar
+KEY,KeyCorp,EE.UU.,Finanzas
+KEYS,Keysight Technologies,EE.UU.,Tecnología
+KMB,Kimberly-Clark,EE.UU.,Alimentación y hogar
+KIM,Kimco Realty,EE.UU.,Inmobiliario
+KMI,Kinder Morgan,EE.UU.,Energía
+KKR,KKR & Co.,EE.UU.,Finanzas
+KLAC,KLA Corporation,EE.UU.,Tecnología
+KHC,Kraft Heinz,EE.UU.,Alimentación y hogar
+KR,Kroger,EE.UU.,Alimentación y hogar
+LHX,L3Harris,EE.UU.,Industria
+LH,Labcorp,EE.UU.,Salud
+LRCX,Lam Research,EE.UU.,Tecnología
+LVS,Las Vegas Sands,EE.UU.,Consumo
+LDOS,Leidos,EE.UU.,Industria
+LEN,Lennar,EE.UU.,Consumo
+LII,Lennox International,EE.UU.,Industria
+LLY,Lilly (Eli),EE.UU.,Salud
+LIN,Linde plc,EE.UU.,Materiales
+LYV,Live Nation Entertainment,EE.UU.,Comunicación
+LMT,Lockheed Martin,EE.UU.,Industria
+L,Loews Corporation,EE.UU.,Finanzas
+LOW,Lowe's,EE.UU.,Consumo
+LULU,Lululemon Athletica,EE.UU.,Consumo
+LITE,Lumentum,EE.UU.,Tecnología
+LYB,LyondellBasell,EE.UU.,Materiales
+MTB,M&T Bank,EE.UU.,Finanzas
+MPC,Marathon Petroleum,EE.UU.,Energía
+MAR,Marriott International,EE.UU.,Consumo
+MRSH,Marsh McLennan,EE.UU.,Finanzas
+MLM,Martin Marietta Materials,EE.UU.,Materiales
+MRVL,Marvell Technology,EE.UU.,Tecnología
+MAS,Masco,EE.UU.,Industria
+MA,Mastercard,EE.UU.,Finanzas
+MKC,McCormick & Company,EE.UU.,Alimentación y hogar
+MCD,McDonald's,EE.UU.,Consumo
+MCK,McKesson,EE.UU.,Salud
+MDT,Medtronic,EE.UU.,Salud
+MRK,Merck & Co.,EE.UU.,Salud
+META,Meta Platforms,EE.UU.,Comunicación
+MET,MetLife,EE.UU.,Finanzas
+MTD,Mettler Toledo,EE.UU.,Salud
+MGM,MGM Resorts,EE.UU.,Consumo
+MCHP,Microchip Technology,EE.UU.,Tecnología
+MU,Micron Technology,EE.UU.,Tecnología
+MSFT,Microsoft,EE.UU.,Tecnología
+MAA,Mid-America Apartment Communities,EE.UU.,Inmobiliario
+MRNA,Moderna,EE.UU.,Salud
+MDLZ,Mondelez International,EE.UU.,Alimentación y hogar
+MPWR,Monolithic Power Systems,EE.UU.,Tecnología
+MNST,Monster Beverage,EE.UU.,Alimentación y hogar
+MCO,Moody's Corporation,EE.UU.,Finanzas
+MS,Morgan Stanley,EE.UU.,Finanzas
+MOS,Mosaic Company (The),EE.UU.,Materiales
+MSI,Motorola Solutions,EE.UU.,Tecnología
+MSCI,MSCI,EE.UU.,Finanzas
+NDAQ,"Nasdaq, Inc.",EE.UU.,Finanzas
+NTAP,NetApp,EE.UU.,Tecnología
+NFLX,Netflix,EE.UU.,Comunicación
+NEM,Newmont,EE.UU.,Materiales
+NWSA,News Corp (Class A),EE.UU.,Comunicación
+NWS,News Corp (Class B),EE.UU.,Comunicación
+NEE,NextEra Energy,EE.UU.,Eléctricas
+NKE,"Nike, Inc.",EE.UU.,Consumo
+NI,NiSource,EE.UU.,Eléctricas
+NDSN,Nordson Corporation,EE.UU.,Industria
+NSC,Norfolk Southern,EE.UU.,Industria
+NTRS,Northern Trust,EE.UU.,Finanzas
+NOC,Northrop Grumman,EE.UU.,Industria
+NCLH,Norwegian Cruise Line Holdings,EE.UU.,Consumo
+NRG,NRG Energy,EE.UU.,Eléctricas
+NUE,Nucor,EE.UU.,Materiales
+NVDA,Nvidia,EE.UU.,Tecnología
+NVR,"NVR, Inc.",EE.UU.,Consumo
+NXPI,NXP Semiconductors,EE.UU.,Tecnología
+ORLY,O'Reilly Automotive,EE.UU.,Consumo
+OXY,Occidental Petroleum,EE.UU.,Energía
+OKTA,"Okta, Inc.",EE.UU.,Tecnología
+ODFL,Old Dominion,EE.UU.,Industria
+OMC,Omnicom Group,EE.UU.,Comunicación
+ON,ON Semiconductor,EE.UU.,Tecnología
+OKE,Oneok,EE.UU.,Energía
+ORCL,Oracle Corporation,EE.UU.,Tecnología
+OTIS,Otis Worldwide,EE.UU.,Industria
+PCAR,Paccar,EE.UU.,Industria
+PKG,Packaging Corporation of America,EE.UU.,Materiales
+PLTR,Palantir Technologies,EE.UU.,Tecnología
+PANW,Palo Alto Networks,EE.UU.,Tecnología
+PH,Parker Hannifin,EE.UU.,Industria
+PAYX,Paychex,EE.UU.,Industria
+PYPL,PayPal,EE.UU.,Finanzas
+PNR,Pentair,EE.UU.,Industria
+PEP,PepsiCo,EE.UU.,Alimentación y hogar
+PFE,Pfizer,EE.UU.,Salud
+PCG,PG&E Corporation,EE.UU.,Eléctricas
+PM,Philip Morris International,EE.UU.,Alimentación y hogar
+PSX,Phillips 66,EE.UU.,Energía
+PNW,Pinnacle West Capital,EE.UU.,Eléctricas
+PNC,PNC Financial Services,EE.UU.,Finanzas
+PPG,PPG Industries,EE.UU.,Materiales
+PPL,PPL Corporation,EE.UU.,Eléctricas
+PFG,Principal Financial Group,EE.UU.,Finanzas
+PG,Procter & Gamble,EE.UU.,Alimentación y hogar
+PGR,Progressive Corporation,EE.UU.,Finanzas
+PLD,Prologis,EE.UU.,Inmobiliario
+PRU,Prudential Financial,EE.UU.,Finanzas
+PTC,PTC Inc.,EE.UU.,Tecnología
+PEG,Public Service Enterprise Group,EE.UU.,Eléctricas
+PSA,Public Storage,EE.UU.,Inmobiliario
+PHM,PulteGroup,EE.UU.,Consumo
+Q,Qnity Electronics,EE.UU.,Tecnología
+QCOM,Qualcomm,EE.UU.,Tecnología
+PWR,Quanta Services,EE.UU.,Industria
+DGX,Quest Diagnostics,EE.UU.,Salud
+RL,Ralph Lauren Corporation,EE.UU.,Consumo
+RJF,Raymond James Financial,EE.UU.,Finanzas
+RDDT,Reddit,EE.UU.,Comunicación
+O,Realty Income,EE.UU.,Inmobiliario
+REG,Regency Centers,EE.UU.,Inmobiliario
+REGN,Regeneron Pharmaceuticals,EE.UU.,Salud
+RF,Regions Financial Corporation,EE.UU.,Finanzas
+RSG,Republic Services,EE.UU.,Industria
+RMD,ResMed,EE.UU.,Salud
+RVTY,Revvity,EE.UU.,Salud
+HOOD,Robinhood Markets,EE.UU.,Finanzas
+RKT,Rocket Companies,EE.UU.,Finanzas
+ROK,Rockwell Automation,EE.UU.,Industria
+ROL,"Rollins, Inc.",EE.UU.,Industria
+ROP,Roper Technologies,EE.UU.,Tecnología
+ROST,Ross Stores,EE.UU.,Consumo
+RCL,Royal Caribbean Group,EE.UU.,Consumo
+RTX,RTX Corporation,EE.UU.,Industria
+SPGI,S&P Global,EE.UU.,Finanzas
+CRM,Salesforce,EE.UU.,Tecnología
+SNDK,Sandisk,EE.UU.,Tecnología
+SBAC,SBA Communications,EE.UU.,Inmobiliario
+SLB,Schlumberger,EE.UU.,Energía
+STX,Seagate Technology,EE.UU.,Tecnología
+SRE,Sempra,EE.UU.,Eléctricas
+NOW,ServiceNow,EE.UU.,Tecnología
+SN,SharkNinja,EE.UU.,Consumo
+SHW,Sherwin-Williams,EE.UU.,Materiales
+SPG,Simon Property Group,EE.UU.,Inmobiliario
+SKYD,Skydance,EE.UU.,Comunicación
+SWKS,Skyworks Solutions,EE.UU.,Tecnología
+SJM,J.M. Smucker Company (The),EE.UU.,Alimentación y hogar
+SW,Smurfit Westrock,EE.UU.,Materiales
+SNA,Snap-on,EE.UU.,Industria
+SOLV,Solventum,EE.UU.,Salud
+SO,Southern Company,EE.UU.,Eléctricas
+LUV,Southwest Airlines,EE.UU.,Industria
+SWK,Stanley Black & Decker,EE.UU.,Industria
+SBUX,Starbucks,EE.UU.,Consumo
+STT,State Street Corporation,EE.UU.,Finanzas
+STLD,Steel Dynamics,EE.UU.,Materiales
+STE,Steris,EE.UU.,Salud
+SYK,Stryker Corporation,EE.UU.,Salud
+SMCI,Supermicro,EE.UU.,Tecnología
+SYF,Synchrony Financial,EE.UU.,Finanzas
+SNPS,Synopsys,EE.UU.,Tecnología
+SYY,Sysco,EE.UU.,Alimentación y hogar
+TMUS,T-Mobile US,EE.UU.,Comunicación
+TROW,T. Rowe Price,EE.UU.,Finanzas
+TTWO,Take-Two Interactive,EE.UU.,Comunicación
+TPR,"Tapestry, Inc.",EE.UU.,Consumo
+TRGP,Targa Resources,EE.UU.,Energía
+TGT,Target Corporation,EE.UU.,Alimentación y hogar
+TEL,TE Connectivity,EE.UU.,Tecnología
+TDY,Teledyne Technologies,EE.UU.,Tecnología
+TER,Teradyne,EE.UU.,Tecnología
+TSLA,"Tesla, Inc.",EE.UU.,Consumo
+TXN,Texas Instruments,EE.UU.,Tecnología
+TPL,Texas Pacific Land Corporation,EE.UU.,Energía
+TXT,Textron,EE.UU.,Industria
+TMO,Thermo Fisher Scientific,EE.UU.,Salud
+TJX,TJX Companies,EE.UU.,Consumo
+TKO,TKO Group Holdings,EE.UU.,Comunicación
+TSCO,Tractor Supply,EE.UU.,Consumo
+TT,Trane Technologies,EE.UU.,Industria
+TDG,TransDigm Group,EE.UU.,Industria
+TRV,Travelers Companies (The),EE.UU.,Finanzas
+TRMB,Trimble Inc.,EE.UU.,Tecnología
+TFC,Truist Financial,EE.UU.,Finanzas
+TWLO,Twilio,EE.UU.,Tecnología
+TYL,Tyler Technologies,EE.UU.,Tecnología
+TSN,Tyson Foods,EE.UU.,Alimentación y hogar
+USB,U.S. Bancorp,EE.UU.,Finanzas
+UBER,Uber,EE.UU.,Industria
+UDR,"UDR, Inc.",EE.UU.,Inmobiliario
+ULTA,Ulta Beauty,EE.UU.,Consumo
+UNP,Union Pacific Corporation,EE.UU.,Industria
+UAL,United Airlines Holdings,EE.UU.,Industria
+UPS,United Parcel Service,EE.UU.,Industria
+URI,United Rentals,EE.UU.,Industria
+UNH,UnitedHealth Group,EE.UU.,Salud
+UHS,Universal Health Services,EE.UU.,Salud
+VLO,Valero Energy,EE.UU.,Energía
+VEEV,Veeva Systems,EE.UU.,Salud
+VTR,Ventas,EE.UU.,Inmobiliario
+VLTO,Veralto,EE.UU.,Industria
+VRSN,Verisign,EE.UU.,Tecnología
+VRSK,Verisk Analytics,EE.UU.,Industria
+VZ,Verizon,EE.UU.,Comunicación
+VRTX,Vertex Pharmaceuticals,EE.UU.,Salud
+VRT,Vertiv,EE.UU.,Industria
+VTRS,Viatris,EE.UU.,Salud
+VICI,Vici Properties,EE.UU.,Inmobiliario
+V,Visa Inc.,EE.UU.,Finanzas
+VST,Vistra Corp.,EE.UU.,Eléctricas
+VMRK,Vivmark Residential,EE.UU.,Inmobiliario
+VMC,Vulcan Materials Company,EE.UU.,Materiales
+VYLR,Vylor,EE.UU.,Alimentación y hogar
+WRB,W. R. Berkley Corporation,EE.UU.,Finanzas
+GWW,W. W. Grainger,EE.UU.,Industria
+WAB,Wabtec,EE.UU.,Industria
+WMT,Walmart,EE.UU.,Alimentación y hogar
+DIS,Walt Disney Company (The),EE.UU.,Comunicación
+WM,Waste Management,EE.UU.,Industria
+WAT,Waters Corporation,EE.UU.,Salud
+WEC,WEC Energy Group,EE.UU.,Eléctricas
+WFC,Wells Fargo,EE.UU.,Finanzas
+WELL,Welltower,EE.UU.,Inmobiliario
+WST,West Pharmaceutical Services,EE.UU.,Salud
+WDC,Western Digital,EE.UU.,Tecnología
+WY,Weyerhaeuser,EE.UU.,Inmobiliario
+WSM,"Williams-Sonoma, Inc.",EE.UU.,Consumo
+WMB,Williams Companies,EE.UU.,Energía
+WTW,Willis Towers Watson,EE.UU.,Finanzas
+WDAY,"Workday, Inc.",EE.UU.,Tecnología
+WYNN,Wynn Resorts,EE.UU.,Consumo
+XEL,Xcel Energy,EE.UU.,Eléctricas
+XYL,Xylem Inc.,EE.UU.,Industria
+YUM,Yum! Brands,EE.UU.,Consumo
+ZBRA,Zebra Technologies,EE.UU.,Tecnología
+ZBH,Zimmer Biomet,EE.UU.,Salud
+ZTS,Zoetis,EE.UU.,Salud
+SAN.MC,Banco Santander,España,Finanzas
+BBVA.MC,BBVA,España,Finanzas
+ITX.MC,Inditex,España,Consumo
+IBE.MC,Iberdrola,España,Eléctricas
+TEF.MC,Telefónica,España,Comunicación
+REP.MC,Repsol,España,Energía
+CABK.MC,CaixaBank,España,Finanzas
+AMS.MC,Amadeus,España,Tecnología
+FER.MC,Ferrovial,España,Industria
+AENA.MC,Aena,España,Industria
+ACS.MC,ACS,España,Industria
+ELE.MC,Endesa,España,Eléctricas
+NTGY.MC,Naturgy,España,Eléctricas
+RED.MC,Redeia,España,Eléctricas
+ENG.MC,Enagás,España,Energía
+IAG.MC,IAG (Iberia),España,Industria
+GRF.MC,Grifols,España,Salud
+CLNX.MC,Cellnex,España,Comunicación
+MAP.MC,Mapfre,España,Finanzas
+SAB.MC,Banco Sabadell,España,Finanzas
+BKT.MC,Bankinter,España,Finanzas
+UNI.MC,Unicaja,España,Finanzas
+ACX.MC,Acerinox,España,Materiales
+MTS.MC,ArcelorMittal,España,Materiales
+ANA.MC,Acciona,España,Eléctricas
+ANE.MC,Acciona Energía,España,Eléctricas
+COL.MC,Inmobiliaria Colonial,España,Inmobiliario
+MRL.MC,Merlin Properties,España,Inmobiliario
+IDR.MC,Indra,España,Tecnología
+LOG.MC,Logista,España,Industria
+ROVI.MC,Laboratorios Rovi,España,Salud
+SCYR.MC,Sacyr,España,Industria
+SLR.MC,Solaria,España,Eléctricas
+PUIG.MC,Puig,España,Consumo
+FDR.MC,Fluidra,España,Industria
+BTC-USD,Bitcoin,Cripto,Cripto
+ETH-USD,Ethereum,Cripto,Cripto
+SOL-USD,Solana,Cripto,Cripto
+XRP-USD,XRP,Cripto,Cripto
+BNB-USD,BNB,Cripto,Cripto
+DOGE-USD,Dogecoin,Cripto,Cripto
+ADA-USD,Cardano,Cripto,Cripto
+TRX-USD,Tron,Cripto,Cripto
+AVAX-USD,Avalanche,Cripto,Cripto
+LINK-USD,Chainlink,Cripto,Cripto
+DOT-USD,Polkadot,Cripto,Cripto
+LTC-USD,Litecoin,Cripto,Cripto
+BCH-USD,Bitcoin Cash,Cripto,Cripto
+XLM-USD,Stellar,Cripto,Cripto
+SHIB-USD,Shiba Inu,Cripto,Cripto
+ATOM-USD,Cosmos,Cripto,Cripto
+NEAR-USD,NEAR,Cripto,Cripto
+UNI7083-USD,Uniswap,Cripto,Cripto
+PEPE24478-USD,Pepe,Cripto,Cripto
+SUI20947-USD,Sui,Cripto,Cripto
+SPY,S&P 500 (EE.UU.),Fondos e índices,Fondo
+QQQ,Nasdaq 100 (tecnológicas),Fondos e índices,Fondo
+DIA,Dow Jones,Fondos e índices,Fondo
+IWM,Pequeñas empresas EE.UU.,Fondos e índices,Fondo
+VT,Todo el mundo,Fondos e índices,Fondo
+EFA,Países desarrollados sin EE.UU.,Fondos e índices,Fondo
+EEM,Países emergentes,Fondos e índices,Fondo
+EWP,Bolsa española,Fondos e índices,Fondo
+EWG,Bolsa alemana,Fondos e índices,Fondo
+EWJ,Bolsa japonesa,Fondos e índices,Fondo
+FXI,Bolsa china,Fondos e índices,Fondo
+GLD,Oro,Fondos e índices,Fondo
+SLV,Plata,Fondos e índices,Fondo
+USO,Petróleo,Fondos e índices,Fondo
+TLT,Bonos EE.UU. 20 años,Fondos e índices,Fondo
+VNQ,Inmobiliario EE.UU.,Fondos e índices,Fondo
+SMH,Semiconductores,Fondos e índices,Fondo
+ARKK,Innovación (ARK),Fondos e índices,Fondo
+ICLN,Energía limpia,Fondos e índices,Fondo
+IBIT,Bitcoin (fondo),Fondos e índices,Fondo

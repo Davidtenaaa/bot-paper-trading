@@ -5,3 +5,4 @@ __pycache__/
 estado_en_vivo.json
 grafico.svg
 README_local.md
+!lista_activos.csv
