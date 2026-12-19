@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mi panel de inversión</title>
+<style>
+:root{--bg:#0f1220;--card:#181c2f;--card2:#20253c;--txt:#e8eaf4;--gris:#9aa0b8;--linea:#2b3150;
+--verde:#22c55e;--rojo:#ef4444;--amarillo:#f5b82e;--lila:#8b5cf6;--azul:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.45}
+a{color:var(--azul)}
+.envoltura{max-width:1150px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--linea);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+h1,h2,h3{margin:0 0 8px} h2{font-size:20px} h3{font-size:16px}
+.gris{color:var(--gris);font-size:13px}
+.verde{color:var(--verde)} .rojo{color:var(--rojo)} .amarillo{color:var(--amarillo)}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media(max-width:600px){header>div:last-child{text-align:left!important}.total{font-size:34px}.kpi .v{font-size:21px}}
+.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.kpi{background:var(--card2);border-radius:14px;padding:14px 16px}
+.kpi .v{font-size:26px;font-weight:700;margin-top:2px}
+.kpi .t{font-size:13px;color:var(--gris)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.chip.verde{background:#22c55e22} .chip.rojo{background:#ef444422} .chip.amarillo{background:#f5b82e22} .chip.gris{background:#9aa0b822}
+.aviso{background:#f5b82e18;border:1px solid #f5b82e55;color:#fde7a8;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.total{font-size:40px;font-weight:800;letter-spacing:-1px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+nav button{background:var(--card);color:var(--txt);border:1px solid var(--linea);border-radius:999px;padding:9px 16px;font-size:15px;cursor:pointer}
+nav button.activo{background:var(--lila);border-color:var(--lila)}
+.seccion{display:none} .seccion.activa{display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 6px;border-bottom:1px solid var(--linea);text-align:left}
+th{color:var(--gris);font-weight:600}
+.tabla{overflow-x:auto}
+.barra{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}
+.barra>div{height:100%;border-radius:99px}
+.razon{display:flex;gap:8px;font-size:14px;margin:6px 0}
+select{background:var(--card2);color:var(--txt);border:1px solid var(--linea);border-radius:10px;padding:8px 12px;font-size:15px}
+.grafico{position:relative;height:280px}
+.grafico.peq{height:160px}
+.frase{font-size:15px}
+.frase b{font-size:22px}
+.cambios{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#login .card{max-width:380px;width:100%;text-align:center}
+#login input[type=password]{width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid var(--linea);background:var(--card2);color:var(--txt);margin:12px 0}
+.boton{background:var(--lila);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;width:100%}
+#panel{display:none}
+dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="card">
+    <div style="font-size:44px">🔒</div>
+    <h2>Mi panel de inversión</h2>
+    <p class="gris">Escribe tu contraseña para ver el panel.</p>
+    <form id="formLogin">
+      <input type="password" id="pass" placeholder="Contraseña" autocomplete="current-password" required>
+      <label class="gris" style="display:block;margin-bottom:12px"><input type="checkbox" id="recordar"> Recordar en este dispositivo</label>
+      <button class="boton" type="submit">Entrar</button>
+    </form>
+    <p id="errorLogin" class="rojo" style="min-height:20px"></p>
+  </div>
+</div>
+
+<div id="panel" class="envoltura">
+  <div class="aviso">⚠️ Todo es <b>dinero ficticio</b> y con fines de aprendizaje. Nada de esta página es una recomendación de inversión. Lo que pasó en el pasado no garantiza lo que pasará.</div>
+  <header>
+    <div>
+      <div class="gris">Valor de la cartera del bot</div>
+      <div class="total" id="hTotal"></div>
+      <div id="hResultado" style="font-size:18px;font-weight:600"></div>
+    </div>
+    <div class="gris" style="text-align:right" id="hFechas"></div>
+  </header>
+  <nav id="pestanas">
+    <button data-s="bot" class="activo">🤖 Mi bot</button>
+    <button data-s="ideas">💡 Ideas</button>
+    <button data-s="stats">📊 Estadísticas</button>
+    <button data-s="prueba">🧪 ¿Funciona el bot?</button>
+    <button data-s="ayuda">📖 Cómo leer esto</button>
+  </nav>
+
+  <section id="s-bot" class="seccion activa">
+    <div class="grid g4" id="botKpis" style="margin-bottom:16px"></div>
+    <div class="card"><h3>Evolución del dinero</h3><p class="gris">La línea gris es el dinero con el que empezó.</p><div class="grafico"><canvas id="cCurva"></canvas></div></div>
+    <div class="card"><h3>Activos que vigila</h3><div class="grid g3" id="botActivos"></div></div>
+    <div class="card"><h3>Últimas operaciones</h3><div class="tabla"><table id="tablaOps"></table></div></div>
+  </section>
+
+  <section id="s-ideas" class="seccion">
+    <div class="aviso">💡 Esto es un <b>semáforo orientativo</b> calculado con reglas sencillas (tendencias y medias). No sabe el futuro y <b>no es una recomendación</b>: úsalo para aprender a leer el mercado.</div>
+    <div class="grid g3" id="ideas"></div>
+  </section>
+
+  <section id="s-stats" class="seccion">
+    <div class="card">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+        <h2 style="margin:0">Estadísticas fáciles</h2>
+        <select id="selStats"></select>
+      </div>
+      <p class="gris" id="statsNota"></p>
+      <div class="grid g4" id="statsTiles"></div>
+    </div>
+    <div class="card"><h3>Precio del último año y medias del bot</h3><div class="grafico"><canvas id="cPrecio"></canvas></div></div>
+    <div class="grid g3">
+      <div class="card"><h3>¿Cuánto se mueve? (riesgo)</h3><p class="gris">Volatilidad anual: cuanto más alta, más sube y baja.</p><div class="grafico"><canvas id="cRiesgo"></canvas></div></div>
+      <div class="card"><h3>¿Cuántas veces subió en un mes?</h3><p class="gris">De cada 100 meses (ventanas de 30 días) del pasado.</p><div class="grafico"><canvas id="cProb"></canvas></div></div>
+    </div>
+  </section>
+
+  <section id="s-prueba" class="seccion">
+    <div class="card">
+      <h2>¿Funciona la estrategia del bot?</h2>
+      <p class="gris" id="pruebaNota"></p>
+      <div class="grafico"><canvas id="cComparar"></canvas></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+        <h3 style="margin:0">Detalle por activo</h3><select id="selPrueba"></select>
+      </div>
+      <p class="frase" id="pruebaFrase"></p>
+      <div class="grid g4" id="pruebaKpis" style="margin-bottom:14px"></div>
+      <div class="grafico"><canvas id="cPrueba"></canvas></div>
+    </div>
+  </section>
+
+  <section id="s-ayuda" class="seccion">
+    <div class="card">
+      <h2>Cómo leer este panel</h2>
+      <dl>
+        <dt>¿Qué hace el bot?</dt>
+        <dd id="ayudaBot"></dd>
+        <dt>Media móvil (EMA)</dt>
+        <dd>El precio medio de los últimos días. La "rápida" (9 días) reacciona antes; la "lenta" (21 días) marca la tendencia. Cuando la rápida cruza por encima de la lenta, el bot compra; cuando cruza por debajo, vende.</dd>
+        <dt>Stop loss y take profit</dt>
+        <dd>Ventas automáticas: si pierde un 5% desde la compra vende para no perder más (stop loss), y si gana un 15% vende para asegurar la ganancia (take profit).</dd>
+        <dt>Comprar y mantener</dt>
+        <dd>Comprar el primer día y no tocar nada. Es la referencia para saber si el bot aporta algo: si el bot gana menos que esto, no compensa.</dd>
+        <dt>Volatilidad / riesgo</dt>
+        <dd>Cuánto suele moverse el precio en un año. Menos de 15% es bajo (como el oro a veces), 15–35% medio (bolsa), 35–70% alto (Bitcoin), más de 70% muy alto (memecoins).</dd>
+        <dt>Peor caída</dt>
+        <dd>Lo máximo que llegó a bajar desde un máximo anterior. Te dice cuánto tendrías que aguantar en el peor momento.</dd>
+        <dt>Probabilidades</dt>
+        <dd>Se calculan contando lo que pasó en los últimos años: por ejemplo, "sube en un mes 6 de cada 10 veces" significa que, mirando todos los periodos de 30 días del pasado, en 6 de cada 10 el precio acabó más alto. No es una predicción.</dd>
+        <dt>RSI</dt>
+        <dd>Un número de 0 a 100 que mide si algo ha subido o bajado muy deprisa. Más de 70: ha subido muy rápido. Menos de 30: ha caído muy rápido.</dd>
+        <dt>¿Cada cuánto se actualiza?</dt>
+        <dd>El bot revisa los precios cada media hora más o menos (GitHub a veces se retrasa). Recarga la página para ver lo último.</dd>
+      </dl>
+      <p><button class="boton" style="width:auto" id="salir">Cerrar sesión en este dispositivo</button></p>
+    </div>
+  </section>
+</div>
+
+<script id="paquete" type="application/json">__PAQUETE__</script>
+<script src="chart.umd.min.js"></script>
+<script>
+"use strict";
+const PAQUETE = JSON.parse(document.getElementById("paquete").textContent);
+const CLAVE_LOCAL = "panel_pass_v1";
+let D = null;
+const graficos = {};
+
+function esc(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function num(x,d=2){if(x===null||x===undefined||isNaN(x))return "-";return Number(x).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});}
+function precio(x){if(x===null||x===undefined)return "-";const a=Math.abs(x);return num(x,a>=1000?0:a>=1?2:4);}
+function pct(x,d=2){if(x===null||x===undefined)return "-";return (x>0?"+":"")+num(x,d)+"%";}
+function color(x){return x>0?"verde":x<0?"rojo":"gris";}
+function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+
+async function descifrar(pass){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const clave = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(PAQUETE.sal), iterations:PAQUETE.iter, hash:"SHA-256"},
+                                              base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const claro = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(PAQUETE.iv)}, clave, b64(PAQUETE.datos));
+  return JSON.parse(new TextDecoder().decode(claro));
+}
+
+async function entrar(pass, recordar){
+  try{
+    D = await descifrar(pass);
+  }catch(e){
+    localStorage.removeItem(CLAVE_LOCAL);
+    document.getElementById("errorLogin").textContent = "Contraseña incorrecta.";
+    return;
+  }
+  if(recordar) localStorage.setItem(CLAVE_LOCAL, pass);
+  document.getElementById("login").style.display = "none";
+  document.getElementById("panel").style.display = "block";
+  pintar();
+}
+
+document.getElementById("formLogin").addEventListener("submit", e=>{
+  e.preventDefault();
+  document.getElementById("errorLogin").textContent = "Abriendo...";
+  entrar(document.getElementById("pass").value, document.getElementById("recordar").checked);
+});
+document.getElementById("salir").addEventListener("click", ()=>{localStorage.removeItem(CLAVE_LOCAL); location.reload();});
+document.getElementById("pestanas").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("activo", x===b));
+  document.querySelectorAll(".seccion").forEach(s=>s.classList.toggle("activa", s.id==="s-"+b.dataset.s));
+  window.scrollTo({top:0});
+  if(D) PINTORES[b.dataset.s]();
+});
+const guardada = localStorage.getItem(CLAVE_LOCAL);
+if(guardada) entrar(guardada, true);
+
+// ---------------------------------------------------------------------------
+Chart.defaults.color = "#9aa0b8";
+Chart.defaults.borderColor = "#2b3150";
+Chart.defaults.font.family = "Segoe UI, system-ui, sans-serif";
+Chart.defaults.animation = false;
+// Cada pestaña se dibuja al abrirla (un gráfico oculto no puede medir su tamaño)
+const PINTORES = {bot:()=>pintarBot(), ideas:()=>pintarIdeas(), stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
+function grafico(id, cfg){ if(graficos[id]) graficos[id].destroy(); graficos[id] = new Chart(document.getElementById(id), cfg); }
+const lila="#8b5cf6", azul="#38bdf8", amarillo="#f5b82e", verde="#22c55e", rojo="#ef4444", gris="#9aa0b8";
+
+function kpi(titulo, valor, extra="", clase=""){
+  return `<div class="kpi"><div class="t">${esc(titulo)}</div><div class="v ${clase}">${valor}</div><div class="gris">${extra}</div></div>`;
+}
+
+function pintar(){
+  const B = D.bot, ini = B.capital_inicial, res = B.total - ini, resPct = res/ini*100;
+  document.getElementById("hTotal").textContent = num(B.total) + " €";
+  const hr = document.getElementById("hResultado");
+  hr.textContent = `${res>=0?"▲":"▼"} ${num(res)} € (${pct(resPct)}) desde el inicio`;
+  hr.className = color(res);
+  document.getElementById("hFechas").innerHTML = `Empezó el ${esc(B.inicio)}<br>Última revisión: <b>${esc(B.ultima_revision||"-")}</b><br>Datos calculados: ${esc(D.generado)}`;
+  pintarBot();
+  const E = D.estrategia;
+  document.getElementById("ayudaBot").textContent =
+    `Reparte el dinero ficticio a partes iguales entre ${B.activos.length} activos. En cada uno compra cuando la media rápida (${E.EMA_RAPIDA} días) cruza por encima de la lenta (${E.EMA_LENTA} días) y vende cuando cruza por debajo, o si pierde un ${E.STOP_LOSS_PCT}% (stop loss) o gana un ${E.TAKE_PROFIT_PCT}% (take profit). Simula una comisión del ${E.COMISION_PCT}% y un pequeño sobrecoste del ${E.SLIPPAGE_PCT}% en cada operación, como en la realidad.`;
+}
+
+function pintarBot(){
+  const B = D.bot, ops = B.operaciones, ventas = ops.filter(o=>o.tipo==="VENTA");
+  const ganadas = ventas.filter(o=>o.beneficio>0).length, dentro = B.activos.filter(a=>a.comprado).length;
+  document.getElementById("botKpis").innerHTML =
+    kpi("Dinero inicial", num(B.capital_inicial)+" €", "ficticio") +
+    kpi("Operaciones hechas", ops.length, ventas.length? `${ganadas} de ${ventas.length} ventas con ganancia` : "aún ninguna venta") +
+    kpi("Activos comprados ahora", `${dentro} de ${B.activos.length}`, dentro? "el resto espera en efectivo" : "todo en efectivo, esperando señal") +
+    kpi("Próxima revisión", esc(B.proxima_revision||"-"), "aprox., hora de España");
+
+  const curva = B.curva;
+  grafico("cCurva", {type:"line", data:{labels:curva.map(c=>c[0]), datasets:[
+      {label:"Valor", data:curva.map(c=>c[1]), borderColor:lila, backgroundColor:"#8b5cf633", fill:true, pointRadius:0, tension:.25},
+      {label:"Dinero inicial", data:curva.map(()=>B.capital_inicial), borderColor:gris, borderDash:[5,5], pointRadius:0}]},
+    options:{maintainAspectRatio:false, interaction:{mode:"index",intersect:false}, plugins:{legend:{display:false}},
+             scales:{x:{ticks:{maxTicksLimit:6}}}}});
+
+  document.getElementById("botActivos").innerHTML = B.activos.map(a=>{
+    let estado;
+    if(a.error) estado = `<span class="rojo">Error al descargar precios</span>`;
+    else if(a.comprado) estado = `<b>Comprado</b> a ${precio(a.precio_entrada)} (${esc(a.fecha_entrada)})`;
+    else estado = "En efectivo, esperando señal de compra";
+    const t = a.tendencia==="Alcista" ? `<span class="chip verde">▲ Alcista</span>` : a.tendencia==="Bajista" ? `<span class="chip rojo">▼ Bajista</span>` : `<span class="chip gris">-</span>`;
+    return `<div class="kpi"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${esc(a.nombre)}</b>${t}</div>
+      <div class="gris" style="margin:4px 0">Precio: ${precio(a.precio)}</div>
+      <div style="font-size:14px">${estado}</div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px"><span>${num(a.valor)} €</span><b class="${color(a.resultado_pct)}">${pct(a.resultado_pct)}</b></div></div>`;
+  }).join("");
+
+  const filas = ops.slice().reverse().map(o=>{
+    const b = o.beneficio===null||o.beneficio===undefined ? "" : `<span class="${color(o.beneficio)}">${num(o.beneficio)} € (${pct(o.rentabilidad_pct)})</span>`;
+    const tipo = o.tipo==="COMPRA" ? `<span class="chip verde">COMPRA</span>` : `<span class="chip rojo">VENTA</span>`;
+    return `<tr><td>${esc(o.fecha)}</td><td>${esc(o.activo)}</td><td>${tipo}</td><td>${precio(o.precio)}</td><td>${b}</td><td>${esc(o.motivo)}</td></tr>`;
+  }).join("");
+  document.getElementById("tablaOps").innerHTML = "<tr><th>Fecha</th><th>Activo</th><th>Tipo</th><th>Precio</th><th>Beneficio</th><th>Motivo</th></tr>" +
+    (filas || `<tr><td colspan="6" class="gris">Todavía no ha hecho ninguna operación. Solo compra cuando la media rápida cruza por encima de la lenta, y eso puede tardar días o semanas.</td></tr>`);
+}
+
+function validos(){ return D.activos.filter(a=>!a.error); }
+
+function pintarIdeas(){
+  document.getElementById("ideas").innerHTML = D.activos.map(a=>{
+    if(a.error) return `<div class="card"><h3>${esc(a.nombre)}</h3><p class="rojo">No se pudieron descargar los datos.</p></div>`;
+    const i = a.idea, col = i.etiqueta==="Favorable"?verde:i.etiqueta==="Neutral"?amarillo:rojo;
+    const cls = i.etiqueta==="Favorable"?"verde":i.etiqueta==="Neutral"?"amarillo":"rojo";
+    const emoji = i.etiqueta==="Favorable"?"🟢":i.etiqueta==="Neutral"?"🟡":"🔴";
+    const cambios = Object.entries(a.cambios).map(([k,v])=>`<span class="chip ${color(v)}">${esc(k)}: ${pct(v,1)}</span>`).join("");
+    const razones = i.razones.map(r=>`<div class="razon"><span>${r.ok===true?"✅":r.ok===false?"❌":"➖"}</span><span>${esc(r.texto)}</span></div>`).join("");
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(a.nombre)}</h3><span class="chip ${cls}">${emoji} ${esc(i.etiqueta)}</span></div>
+      <div class="gris" style="margin:4px 0 8px">Precio: ${precio(a.precio)}</div>
+      <div class="barra"><div style="width:${i.nota}%;background:${col}"></div></div>
+      <div class="gris" style="margin:4px 0 6px">Nota técnica: <b>${i.nota}/100</b></div>
+      <div class="cambios">${cambios}</div>
+      ${razones}
+      <div class="gris" style="margin-top:8px">Riesgo: <b>${esc(a.stats.riesgo)}</b> · Peor caída en ${num(a.stats.anios_datos,0)} años: ${pct(a.stats.peor_caida,0)}</div>
+    </div>`;
+  }).join("");
+}
+
+function pintarStats(){
+  const lista = validos(), sel = document.getElementById("selStats");
+  sel.innerHTML = lista.map((a,k)=>`<option value="${k}">${esc(a.nombre)}</option>`).join("");
+  sel.onchange = ()=>statsDe(lista[sel.value]);
+  if(lista.length) statsDe(lista[0]);
+  grafico("cRiesgo", {type:"bar", data:{labels:lista.map(a=>a.nombre), datasets:[{data:lista.map(a=>a.stats.volatilidad),
+      backgroundColor:lista.map(a=>a.stats.volatilidad<15?verde:a.stats.volatilidad<35?azul:a.stats.volatilidad<70?amarillo:rojo), borderRadius:6}]},
+    options:{maintainAspectRatio:false, indexAxis:"y", plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${num(c.raw,1)}% al año`}}}}});
+  grafico("cProb", {type:"bar", data:{labels:lista.map(a=>a.nombre), datasets:[
+      {label:"Subió", data:lista.map(a=>a.stats.prob_sube_30d), backgroundColor:verde, borderRadius:6},
+      {label:"Bajó", data:lista.map(a=>100-a.stats.prob_sube_30d), backgroundColor:rojo, borderRadius:6}]},
+    options:{maintainAspectRatio:false, indexAxis:"y", scales:{x:{stacked:true,max:100}, y:{stacked:true}},
+             plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${num(c.raw,0)} de cada 100`}}}}});
+}
+
+function statsDe(a){
+  const s = a.stats;
+  document.getElementById("statsNota").textContent = `${a.nombre}: calculado con los últimos ${num(s.anios_datos,1)} años de precios reales. Así se comportó en el pasado, no es una predicción.`;
+  const de10 = Math.round(s.prob_sube_30d/10);
+  document.getElementById("statsTiles").innerHTML =
+    kpi("En un mes, ¿cuántas veces subió?", `${de10} de cada 10`, `${num(s.prob_sube_30d,0)}% de los meses acabó más alto`, de10>=5?"verde":"rojo") +
+    kpi("Probabilidad de ganar +10% en un mes", `${num(s.prob_sube_10_30d,0)}%`, "pasó en esa proporción de meses", "verde") +
+    kpi("Probabilidad de perder -10% en un mes", `${num(s.prob_baja_10_30d,0)}%`, "pasó en esa proporción de meses", "rojo") +
+    kpi("Días que sube", `${num(s.pct_dias_sube,0)} de cada 100`, "casi la mitad suben y la mitad bajan") +
+    kpi("Movimiento normal en un día", `±${num(s.mov_diario_tipico,1)}%`, `mejor día ${pct(s.mejor_dia,1)} · peor día ${pct(s.peor_dia,1)}`) +
+    kpi("Nivel de riesgo", esc(s.riesgo), `volatilidad ${num(s.volatilidad,0)}% al año`, s.riesgo==="Bajo"?"verde":s.riesgo==="Medio"?"":"amarillo") +
+    kpi("Peor caída desde un máximo", pct(s.peor_caida,0), "lo peor que habrías tenido que aguantar", "rojo") +
+    kpi("Si hubieras puesto 100 € hace 1 año", a.si_100_hace_1_anio===null?"-":num(a.si_100_hace_1_anio)+" €", "comprando y sin tocar nada", color((a.si_100_hace_1_anio||100)-100));
+  const g = a.grafico;
+  grafico("cPrecio", {type:"line", data:{labels:g.fechas, datasets:[
+      {label:"Precio", data:g.precio, borderColor:"#e8eaf4", pointRadius:0, borderWidth:1.5},
+      {label:"Media rápida (9 días)", data:g.ema9, borderColor:azul, pointRadius:0, borderWidth:1.5},
+      {label:"Media lenta (21 días)", data:g.ema21, borderColor:amarillo, pointRadius:0, borderWidth:1.5}]},
+    options:{maintainAspectRatio:false, interaction:{mode:"index",intersect:false}, scales:{x:{ticks:{maxTicksLimit:8}}}}});
+}
+
+function pintarPrueba(){
+  const lista = validos();
+  const pierde = lista.filter(a=>a.backtest.bot_pct < a.backtest.bh_pct).length;
+  document.getElementById("pruebaNota").textContent =
+    `Simulación de la estrategia del bot en los últimos 2 años, con comisiones, frente a comprar el primer día y no tocar nada. El bot ganó menos que "comprar y mantener" en ${pierde} de ${lista.length} activos.`;
+  grafico("cComparar", {type:"bar", data:{labels:lista.map(a=>a.nombre), datasets:[
+      {label:"Estrategia del bot", data:lista.map(a=>a.backtest.bot_pct), backgroundColor:lila, borderRadius:6},
+      {label:"Comprar y mantener", data:lista.map(a=>a.backtest.bh_pct), backgroundColor:gris, borderRadius:6}]},
+    options:{maintainAspectRatio:false, plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${pct(c.raw,1)}`}}},
+             scales:{y:{ticks:{callback:v=>v+"%"}}}}});
+  const sel = document.getElementById("selPrueba");
+  sel.innerHTML = lista.map((a,k)=>`<option value="${k}">${esc(a.nombre)}</option>`).join("");
+  sel.onchange = ()=>pruebaDe(lista[sel.value]);
+  if(lista.length) pruebaDe(lista[0]);
+}
+
+function pruebaDe(a){
+  const b = a.backtest, gana = b.bot_pct > b.bh_pct;
+  document.getElementById("pruebaFrase").innerHTML =
+    `Con 100 € en <b>${esc(a.nombre)}</b> hace 2 años, el bot tendría <b class="${color(b.bot_pct)}">${num(100+b.bot_pct)} €</b> y comprando sin tocar nada <b class="${color(b.bh_pct)}">${num(100+b.bh_pct)} €</b>. ` +
+    (gana ? "Aquí el bot salió ganando. 👍" : "Aquí habría sido mejor comprar y no tocar nada. 👎");
+  document.getElementById("pruebaKpis").innerHTML =
+    kpi("Operaciones", b.n_ops, "en 2 años") +
+    kpi("Aciertos", `${num(b.aciertos,0)}%`, "operaciones con ganancia") +
+    kpi("Peor caída del bot", pct(b.dd_bot,0), "", "rojo") +
+    kpi("Peor caída sin tocar nada", pct(b.dd_bh,0), "", "rojo");
+  grafico("cPrueba", {type:"line", data:{labels:b.fechas, datasets:[
+      {label:"Estrategia del bot", data:b.curva_bot, borderColor:lila, pointRadius:0, borderWidth:2},
+      {label:"Comprar y mantener", data:b.curva_bh, borderColor:gris, pointRadius:0, borderWidth:2}]},
+    options:{maintainAspectRatio:false, interaction:{mode:"index",intersect:false}, scales:{x:{ticks:{maxTicksLimit:8}}, y:{ticks:{callback:v=>v+" €"}}}}});
+}
+</script>
+</body>
+</html>

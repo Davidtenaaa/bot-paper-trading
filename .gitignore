@@ -1,0 +1,7 @@
+__pycache__/
+*.png
+*.csv
+*.tmp
+estado_en_vivo.json
+grafico.svg
+README_local.md

@@ -1,0 +1,51 @@
+name: Bot paper trading
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # Cada 15 minutos. GitHub a veces se salta o retrasa avisos.
+  workflow_dispatch:
+    inputs:
+      capital:
+        description: "Déjalo vacío para una revisión normal. Escribe una cantidad (ej. 100) para EMPEZAR DE CERO con ese dinero ficticio."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Europe/Madrid
+      PYTHONIOENCODING: utf-8
+      PANEL_PASSWORD: ${{ secrets.PANEL_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Abrir estado cifrado
+        run: python cifrado.py abrir
+      - name: Revisión del bot y web
+        env:
+          CAPITAL: ${{ github.event.inputs.capital }}
+        run: python nube.py "$CAPITAL"
+      - name: Cifrar estado
+        run: python cifrado.py cerrar
+      - name: Guardar progreso
+        run: |
+          git config user.name "bot-paper-trading"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add estado.cifrado docs/index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Revisión del bot $(date '+%d/%m/%Y %H:%M')"
+          git pull --rebase
+          git push
