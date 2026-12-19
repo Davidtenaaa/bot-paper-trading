@@ -4,25 +4,15 @@ Cifra / descifra el estado del bot para que no se pueda leer en GitHub.
   python cifrado.py cerrar  -> estado_en_vivo.json => estado.cifrado
 Usa la contraseña del secreto PANEL_PASSWORD.
 """
-import base64
 import json
 import os
 import sys
 
-from panel import cifrar, limpiar, ITERACIONES
+from panel import cifrar, descifrar, limpiar
 
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 CLARO = os.path.join(CARPETA, "estado_en_vivo.json")
 CIFRADO = os.path.join(CARPETA, "estado.cifrado")
-
-
-def descifrar(paquete, password):
-    from cryptography.hazmat.primitives import hashes
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-    d = lambda k: base64.b64decode(paquete[k])
-    clave = PBKDF2HMAC(hashes.SHA256(), 32, d("sal"), paquete.get("iter", ITERACIONES)).derive(password.encode("utf-8"))
-    return AESGCM(clave).decrypt(d("iv"), d("datos"), None).decode("utf-8")
 
 
 def main():

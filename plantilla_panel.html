@@ -50,6 +50,12 @@ select{background:var(--card2);color:var(--txt);border:1px solid var(--linea);bo
 #login input[type=password]{width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid var(--linea);background:var(--card2);color:var(--txt);margin:12px 0}
 .boton{background:var(--lila);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;width:100%}
 #panel{display:none}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.filtros input{flex:1 1 240px;background:var(--card2);color:var(--txt);border:1px solid var(--linea);border-radius:10px;padding:9px 12px;font-size:15px}
+#tablaBuscador tr.fila{cursor:pointer} #tablaBuscador tr.fila:hover{background:var(--card2)}
+#tablaBuscador td.det{background:var(--card2);padding:12px 16px}
+summary{cursor:pointer}
+.mini{font-size:12px;color:var(--gris)}
 dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
 </style>
 </head>
@@ -95,8 +101,37 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
   </section>
 
   <section id="s-ideas" class="seccion">
-    <div class="aviso">💡 Esto es un <b>semáforo orientativo</b> calculado con reglas sencillas (tendencias y medias). No sabe el futuro y <b>no es una recomendación</b>: úsalo para aprender a leer el mercado.</div>
-    <div class="grid g3" id="ideas"></div>
+    <div class="aviso">💡 Esto es un <b>semáforo orientativo</b> calculado con reglas sencillas (tendencias y medias). No sabe el futuro y <b>no es una recomendación</b>: úsalo para encontrar cosas que mirar con calma y aprender a leer el mercado.</div>
+    <div id="buscadorVacio" class="card gris" style="display:none">El buscador se está preparando: analiza unas 580 acciones, criptos y fondos una vez al día. Aparecerá en la próxima revisión.</div>
+    <div id="buscador">
+      <div class="card">
+        <h2>⭐ Mejor puntuadas hoy</h2>
+        <p class="gris" id="topNota"></p>
+        <div class="grid g4" id="top"></div>
+      </div>
+      <div class="card">
+        <h2>🔎 Buscador</h2>
+        <div class="filtros">
+          <input id="fTexto" type="search" placeholder="Buscar nombre o símbolo (ej. Apple, SAN.MC)">
+          <select id="fMercado"><option value="">Todos los mercados</option></select>
+          <select id="fSector"><option value="">Todos los sectores</option></select>
+          <select id="fSemaforo"><option value="">Todos los semáforos</option><option>Favorable</option><option>Neutral</option><option>Desfavorable</option></select>
+          <select id="fRiesgo"><option value="">Cualquier riesgo</option><option>Bajo</option><option>Medio</option><option>Alto</option><option>Muy alto</option></select>
+          <select id="fOrden">
+            <option value="nota">Ordenar: mejor nota</option>
+            <option value="c1m">Más ha subido (1 mes)</option>
+            <option value="c1m_asc">Más ha bajado (1 mes)</option>
+            <option value="c1a">Más ha subido (1 año)</option>
+            <option value="prob">Más veces subió en un mes</option>
+            <option value="vol">Menos riesgo</option>
+          </select>
+        </div>
+        <p class="gris" id="cuenta"></p>
+        <div class="tabla"><table id="tablaBuscador"></table></div>
+        <p style="text-align:center"><button class="boton" style="width:auto" id="verMas">Ver más</button></p>
+      </div>
+    </div>
+    <details class="card"><summary><b>Los 6 activos del bot</b> <span class="gris">(detalle)</span></summary><div class="grid g3" id="ideas" style="margin-top:14px"></div></details>
   </section>
 
   <section id="s-stats" class="seccion">
@@ -180,7 +215,8 @@ async function descifrar(pass){
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
   const clave = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(PAQUETE.sal), iterations:PAQUETE.iter, hash:"SHA-256"},
                                               base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
-  const claro = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(PAQUETE.iv)}, clave, b64(PAQUETE.datos));
+  let claro = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(PAQUETE.iv)}, clave, b64(PAQUETE.datos));
+  if(PAQUETE.z) claro = await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
   return JSON.parse(new TextDecoder().decode(claro));
 }
 
@@ -220,7 +256,7 @@ Chart.defaults.borderColor = "#2b3150";
 Chart.defaults.font.family = "Segoe UI, system-ui, sans-serif";
 Chart.defaults.animation = false;
 // Cada pestaña se dibuja al abrirla (un gráfico oculto no puede medir su tamaño)
-const PINTORES = {bot:()=>pintarBot(), ideas:()=>pintarIdeas(), stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
+const PINTORES = {bot:()=>pintarBot(), ideas:()=>{pintarIdeas(); pintarBuscador();}, stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
 function grafico(id, cfg){ if(graficos[id]) graficos[id].destroy(); graficos[id] = new Chart(document.getElementById(id), cfg); }
 const lila="#8b5cf6", azul="#38bdf8", amarillo="#f5b82e", verde="#22c55e", rojo="#ef4444", gris="#9aa0b8";
 
@@ -366,6 +402,78 @@ function pruebaDe(a){
       {label:"Estrategia del bot", data:b.curva_bot, borderColor:lila, pointRadius:0, borderWidth:2},
       {label:"Comprar y mantener", data:b.curva_bh, borderColor:gris, pointRadius:0, borderWidth:2}]},
     options:{maintainAspectRatio:false, interaction:{mode:"index",intersect:false}, scales:{x:{ticks:{maxTicksLimit:8}}, y:{ticks:{callback:v=>v+" €"}}}}});
+}
+// ---------------- Buscador de oportunidades ----------------
+let mostrar = 50, abierto = null, buscadorListo = false;
+function spark(v){
+  if(!v || v.length<2) return "";
+  const lo=Math.min(...v), hi=Math.max(...v)||1, r=(hi-lo)||1, W=100, H=28;
+  const pts=v.map((x,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-(x-lo)/r*H).toFixed(1)}`).join(" ");
+  const c=v[v.length-1]>=v[0]?verde:rojo;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100" height="28"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.5"/></svg>`;
+}
+function chipSemaforo(et, nota){
+  const cls = et==="Favorable"?"verde":et==="Neutral"?"amarillo":"rojo", e = et==="Favorable"?"🟢":et==="Neutral"?"🟡":"🔴";
+  return `<span class="chip ${cls}">${e} ${esc(et)} ${nota}</span>`;
+}
+function pintarBuscador(){
+  const Bq = D.buscador;
+  document.getElementById("buscadorVacio").style.display = Bq ? "none" : "block";
+  document.getElementById("buscador").style.display = Bq ? "block" : "none";
+  if(!Bq) return;
+  if(!buscadorListo){
+    buscadorListo = true;
+    const opciones = (id, vals)=>{document.getElementById(id).innerHTML += [...new Set(vals)].sort().map(v=>`<option>${esc(v)}</option>`).join("");};
+    opciones("fMercado", Bq.activos.map(a=>a.m));
+    opciones("fSector", Bq.activos.map(a=>a.sec));
+    ["fTexto","fMercado","fSector","fSemaforo","fRiesgo","fOrden"].forEach(id=>document.getElementById(id).addEventListener("input", ()=>{mostrar=50; abierto=null; tabla();}));
+    document.getElementById("verMas").addEventListener("click", ()=>{mostrar+=50; tabla();});
+    document.getElementById("tablaBuscador").addEventListener("click", e=>{
+      const tr=e.target.closest("tr.fila"); if(!tr) return;
+      abierto = abierto===tr.dataset.s ? null : tr.dataset.s; tabla();
+    });
+  }
+  // Mejor puntuadas: nota más alta, y a igualdad, menos riesgo
+  const top = Bq.activos.slice().sort((a,b)=>b.nota-a.nota || a.vol-b.vol).slice(0,8);
+  document.getElementById("topNota").textContent = `De ${Bq.activos.length} activos analizados el ${Bq.fecha}. Las que mejor cumplen las reglas del semáforo (tendencia al alza). Que hayan subido no significa que vayan a seguir subiendo.`;
+  document.getElementById("top").innerHTML = top.map(a=>`<div class="kpi">
+      <div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(a.n)}</b><span class="mini">${esc(a.s)}</span></div>
+      <div class="mini">${esc(a.m)} · ${esc(a.sec)}</div>
+      <div style="margin:6px 0">${spark(a.spark)}</div>
+      <div>${chipSemaforo(a.et,a.nota)}</div>
+      <div class="mini" style="margin-top:6px">1 mes <b class="${color(a.c1m)}">${pct(a.c1m,1)}</b> · 1 año <b class="${color(a.c1a)}">${pct(a.c1a,1)}</b> · Riesgo ${esc(a.riesgo)}</div>
+    </div>`).join("");
+  tabla();
+}
+function tabla(){
+  const Bq = D.buscador, v = id=>document.getElementById(id).value;
+  const txt = v("fTexto").trim().toLowerCase();
+  let l = Bq.activos.filter(a=>(!txt || a.n.toLowerCase().includes(txt) || a.s.toLowerCase().includes(txt)) &&
+      (!v("fMercado")||a.m===v("fMercado")) && (!v("fSector")||a.sec===v("fSector")) &&
+      (!v("fSemaforo")||a.et===v("fSemaforo")) && (!v("fRiesgo")||a.riesgo===v("fRiesgo")));
+  const o = v("fOrden"), n = x=>x??-1e9;
+  const ord = {nota:(a,b)=>b.nota-a.nota||n(b.c1m)-n(a.c1m), c1m:(a,b)=>n(b.c1m)-n(a.c1m), c1m_asc:(a,b)=>n(a.c1m)-n(b.c1m),
+               c1a:(a,b)=>n(b.c1a)-n(a.c1a), prob:(a,b)=>b.prob-a.prob, vol:(a,b)=>a.vol-b.vol};
+  l.sort(ord[o]);
+  document.getElementById("cuenta").textContent = `${l.length} resultados. Pulsa una fila para ver por qué tiene esa nota.`;
+  document.getElementById("verMas").style.display = l.length>mostrar ? "" : "none";
+  document.getElementById("tablaBuscador").innerHTML =
+    "<tr><th>Activo</th><th>Precio</th><th>1 mes</th><th>1 año</th><th>Últimos meses</th><th>Semáforo</th><th>Riesgo</th></tr>" +
+    l.slice(0,mostrar).map(a=>{
+      let f = `<tr class="fila" data-s="${esc(a.s)}"><td><b>${esc(a.n)}</b><div class="mini">${esc(a.s)} · ${esc(a.m)} · ${esc(a.sec)}</div></td>
+        <td>${precio(a.p)}</td><td class="${color(a.c1m)}">${pct(a.c1m,1)}</td><td class="${color(a.c1a)}">${pct(a.c1a,1)}</td>
+        <td>${spark(a.spark)}</td><td>${chipSemaforo(a.et,a.nota)}</td><td>${esc(a.riesgo)}</td></tr>`;
+      if(abierto===a.s){
+        const raz = a.raz.map(([ok,t])=>`<div class="razon"><span>${ok===true?"✅":ok===false?"❌":"➖"}</span><span>${esc(t)}</span></div>`).join("");
+        f += `<tr><td colspan="7" class="det"><div class="grid g3"><div>${raz}</div><div>
+          <div class="razon">📈 En el pasado subió en un mes <b>${num(a.prob/10,0)} de cada 10</b> veces</div>
+          <div class="razon">🚀 Ganó +10% o más en un mes el <b>${num(a.p10,0)}%</b> de las veces</div>
+          <div class="razon">⚠️ Perdió -10% o más en un mes el <b>${num(a.m10,0)}%</b> de las veces</div>
+          <div class="razon">📉 Peor caída en 2 años: <b class="rojo">${pct(a.dd,0)}</b> · se mueve ${num(a.vol,0)}% al año</div>
+          <div class="mini">Calculado con los últimos 2 años. No es una predicción.</div></div></div></td></tr>`;
+      }
+      return f;
+    }).join("");
 }
 </script>
 </body>

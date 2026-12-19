@@ -195,23 +195,55 @@ def limpiar(password):
     return unicodedata.normalize("NFC", password).strip()
 
 
-def cifrar(texto, password):
+def cifrar(texto, password, comprimir=False):
+    import zlib
     password = limpiar(password)
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
     sal, iv = secrets.token_bytes(16), secrets.token_bytes(12)
     clave = PBKDF2HMAC(hashes.SHA256(), 32, sal, ITERACIONES).derive(password.encode("utf-8"))
-    ct = AESGCM(clave).encrypt(iv, texto.encode("utf-8"), None)
+    claro = texto.encode("utf-8")
+    if comprimir:
+        claro = zlib.compress(claro, 9)
+    ct = AESGCM(clave).encrypt(iv, claro, None)
     b = lambda x: base64.b64encode(x).decode()
-    return {"sal": b(sal), "iv": b(iv), "datos": b(ct), "iter": ITERACIONES}
+    return {"sal": b(sal), "iv": b(iv), "datos": b(ct), "iter": ITERACIONES, "z": int(comprimir)}
+
+
+def descifrar(paquete, password):
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    d = lambda k: base64.b64decode(paquete[k])
+    clave = PBKDF2HMAC(hashes.SHA256(), 32, d("sal"), paquete.get("iter", ITERACIONES)).derive(password.encode("utf-8"))
+    claro = AESGCM(clave).decrypt(d("iv"), d("datos"), None)
+    if paquete.get("z"):
+        import zlib
+        claro = zlib.decompress(claro)
+    return claro.decode("utf-8")
+
+
+def leer_buscador(password):
+    ruta = os.path.join(CARPETA, "screener.cifrado")
+    if not os.path.exists(ruta):
+        return None
+    with open(ruta, encoding="utf-8") as f:
+        paquete = json.load(f)
+    for p in (limpiar(password), password):
+        try:
+            return json.loads(descifrar(paquete, p))
+        except Exception:
+            pass
+    return None
 
 
 def generar(est, password):
     datos = recoger_datos(est)
+    datos["buscador"] = leer_buscador(password)
     for a in datos["activos"]:
         print(f"  {a['nombre']}: {'ERROR ' + a['error'] if 'error' in a else 'datos OK'}")
-    paquete = json.dumps(cifrar(json.dumps(datos, ensure_ascii=False), password))
+    paquete = json.dumps(cifrar(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), password, comprimir=True))
     with open(os.path.join(CARPETA, "plantilla_panel.html"), encoding="utf-8") as f:
         html = f.read().replace("__PAQUETE__", paquete.replace("<", "\\u003c"))
     os.makedirs(os.path.join(CARPETA, "docs"), exist_ok=True)

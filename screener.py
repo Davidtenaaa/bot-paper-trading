@@ -1,0 +1,105 @@
+"""
+Buscador de oportunidades: analiza ~580 acciones, criptos y fondos UNA vez al día
+con las mismas reglas sencillas del semáforo de "Ideas".
+Guarda el resultado cifrado en screener.cifrado (lo lee panel.py).
+
+NO es una recomendación de inversión: son reglas técnicas sencillas que no saben el futuro.
+"""
+import csv
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+import panel
+
+CARPETA = os.path.dirname(os.path.abspath(__file__))
+ARCHIVO = os.path.join(CARPETA, "screener.cifrado")
+HORAS_ENTRE_ANALISIS = 20
+LOTE = 100
+
+
+def leer_lista():
+    with open(os.path.join(CARPETA, "lista_activos.csv"), encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def toca_analizar(forzar):
+    if forzar or not os.path.exists(ARCHIVO):
+        return True
+    with open(ARCHIVO, encoding="utf-8") as f:
+        creado = json.load(f).get("creado", 0)
+    return time.time() - creado > HORAS_ENTRE_ANALISIS * 3600
+
+
+def descargar(simbolos):
+    cierres = {}
+    for i in range(0, len(simbolos), LOTE):
+        lote = simbolos[i:i + LOTE]
+        df = yf.download(lote, period="2y", interval="1d", auto_adjust=True,
+                         progress=False, group_by="ticker", threads=True)
+        for s in lote:
+            try:
+                c = df[s]["Close"].dropna()
+                if len(c) >= 220:
+                    cierres[s] = c[~c.index.duplicated(keep="first")].sort_index()
+            except KeyError:
+                pass
+        time.sleep(2)
+    return cierres
+
+
+def analizar(fila, close):
+    r = close.pct_change().dropna()
+    anios = (close.index[-1] - close.index[0]).days / 365.25
+    vol = float(r.std() * np.sqrt(len(close) / anios) * 100)
+    st = panel.estadisticas(close)
+    i = panel.idea(close)
+    spark = close.iloc[-120:]
+    paso = max(1, len(spark) // 40)
+    return {
+        "s": fila["simbolo"], "n": fila["nombre"], "m": fila["mercado"], "sec": fila["sector"],
+        "p": round(float(close.iloc[-1]), 6),
+        "c1d": panel.cambio(close, 1), "c1s": panel.cambio(close, 7),
+        "c1m": panel.cambio(close, 30), "c1a": panel.cambio(close, 365),
+        "nota": i["nota"], "et": i["etiqueta"], "rsi": i["rsi"],
+        "raz": [[r_["ok"], r_["texto"]] for r_ in i["razones"]],
+        "vol": round(vol, 1), "riesgo": st["riesgo"], "dd": st["peor_caida"],
+        "prob": st["prob_sube_30d"], "p10": st["prob_sube_10_30d"], "m10": st["prob_baja_10_30d"],
+        "spark": [round(float(v), 6) for v in spark.values[::paso]],
+    }
+
+
+def main():
+    forzar = "--forzar" in sys.argv
+    password = os.environ["PANEL_PASSWORD"]
+    if not toca_analizar(forzar):
+        print("Buscador: ya se analizó hace menos de", HORAS_ENTRE_ANALISIS, "horas.")
+        return
+    lista = leer_lista()
+    cierres = descargar([f["simbolo"] for f in lista])
+    resultados = []
+    for f in lista:
+        if f["simbolo"] in cierres:
+            try:
+                resultados.append(analizar(f, cierres[f["simbolo"]]))
+            except Exception as e:
+                print("  Fallo al analizar", f["simbolo"], str(e)[:80])
+    print(f"Buscador: {len(resultados)} de {len(lista)} activos analizados.")
+    if len(resultados) < len(lista) // 2:
+        print("Demasiados fallos de descarga; se mantiene el análisis anterior.")
+        return
+    datos = {"fecha": datetime.now().strftime("%d/%m/%Y %H:%M"), "activos": resultados}
+    paquete = panel.cifrar(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), password, comprimir=True)
+    paquete["creado"] = time.time()
+    with open(ARCHIVO, "w", encoding="utf-8") as f:
+        json.dump(paquete, f)
+
+
+if __name__ == "__main__":
+    main()
