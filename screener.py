@@ -19,7 +19,7 @@ import yfinance as yf
 import panel
 
 CARPETA = os.path.dirname(os.path.abspath(__file__))
-ARCHIVO = os.path.join(CARPETA, "screener.cifrado")
+ARCHIVO = os.path.join(CARPETA, "cache", "screener.cifrado")
 HORAS_ENTRE_ANALISIS = 20
 LOTE = 100
 
@@ -69,6 +69,28 @@ def reparto(close, dias):
     return [round(float(x), 1) for x in np.percentile(ret, range(0, 101, 5))]
 
 
+def sig(v):
+    return float(f"{float(v):.5g}")
+
+
+def patrones(close):
+    """Datos para la ficha: precio semanal de 2 años, máximos/mínimos y cruces de medias."""
+    sem = close.resample("W-FRI").last().dropna().iloc[-105:]
+    ult = close[close.index >= close.index[-1] - pd.Timedelta(days=365)]
+    sma50, sma200 = close.rolling(50).mean(), close.rolling(200).mean()
+    encima = (sma50 > sma200)[sma200.notna()]
+    cruce = None
+    if len(encima) > 1:
+        cambios = encima.ne(encima.shift()).iloc[1:]
+        if cambios.any():
+            f = cambios[cambios].index[-1]
+            cruce = {"tipo": "dorado" if encima.loc[f] else "muerte", "fecha": f.strftime("%d/%m/%Y")}
+    return {"w": [sig(v) for v in sem.values], "w0": sem.index[0].strftime("%Y-%m-%d"),
+            "max52": sig(ult.max()), "min52": sig(ult.min()),
+            "sma50": sig(sma50.iloc[-1]), "sma200": None if np.isnan(sma200.iloc[-1]) else sig(sma200.iloc[-1]),
+            "alcista_fondo": bool(encima.iloc[-1]) if len(encima) else None, "cruce": cruce}
+
+
 def analizar(fila, close):
     r = close.pct_change().dropna()
     anios = (close.index[-1] - close.index[0]).days / 365.25
@@ -88,6 +110,7 @@ def analizar(fila, close):
         "prob": st["prob_sube_30d"], "p10": st["prob_sube_10_30d"], "m10": st["prob_baja_10_30d"],
         "anios": round(anios, 1),
         "q": {k: reparto(close, d) for k, d in HORIZONTES.items()},
+        "fx": patrones(close),
         "spark": [round(float(v), 6) for v in spark.values[::paso]],
     }
 
@@ -114,6 +137,7 @@ def main():
     datos = {"fecha": datetime.now().strftime("%d/%m/%Y %H:%M"), "activos": resultados}
     paquete = panel.cifrar(panel.a_json(datos), password, comprimir=True)
     paquete["creado"] = time.time()
+    os.makedirs(os.path.dirname(ARCHIVO), exist_ok=True)
     with open(ARCHIVO, "w", encoding="utf-8") as f:
         json.dump(paquete, f)
 

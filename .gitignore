@@ -1,8 +1,10 @@
 __pycache__/
 *.png
 *.csv
+!lista_activos.csv
 *.tmp
 estado_en_vivo.json
 grafico.svg
-README_local.md
-!lista_activos.csv
+cache/
+docs/index.html
+docs/fichas.dat

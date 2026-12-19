@@ -12,6 +12,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: bot
@@ -20,7 +22,9 @@ concurrency:
 jobs:
   revisar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    environment:
+      name: github-pages
     env:
       TZ: Europe/Madrid
       PYTHONIOENCODING: utf-8
@@ -32,10 +36,19 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      # Buscador, analistas y noticias se guardan en la caché de GitHub (no en el repositorio)
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: datos-${{ github.run_id }}
+          restore-keys: datos-
       - name: Abrir estado cifrado
         run: python cifrado.py abrir
       - name: Buscador de oportunidades (una vez al día)
         run: python screener.py
+        continue-on-error: true
+      - name: Analistas y noticias (unos pocos activos cada vez)
+        run: python extra.py
         continue-on-error: true
       - name: Revisión del bot y web
         env:
@@ -43,13 +56,23 @@ jobs:
         run: python nube.py "$CAPITAL"
       - name: Cifrar estado
         run: python cifrado.py cerrar
-      - name: Guardar progreso
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: cache
+          key: datos-${{ github.run_id }}
+      - name: Guardar progreso del bot
         run: |
           git config user.name "bot-paper-trading"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add estado.cifrado docs/index.html
-          git add screener.cifrado 2>/dev/null || true
+          git add estado.cifrado
           git diff --cached --quiet && exit 0
           git commit -m "Revisión del bot $(date '+%d/%m/%Y %H:%M')"
           git pull --rebase
           git push
+      - name: Preparar web
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Publicar web
+        uses: actions/deploy-pages@v4

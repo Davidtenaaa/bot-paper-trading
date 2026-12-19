@@ -240,7 +240,7 @@ def descifrar(paquete, password):
 
 
 def leer_buscador(password):
-    ruta = os.path.join(CARPETA, "screener.cifrado")
+    ruta = os.path.join(CARPETA, "cache", "screener.cifrado")
     if not os.path.exists(ruta):
         return None
     with open(ruta, encoding="utf-8") as f:
@@ -254,14 +254,23 @@ def leer_buscador(password):
 
 
 def generar(est, password):
+    import extra
     datos = recoger_datos(est)
-    datos["buscador"] = leer_buscador(password)
-    for a in datos["activos"]:
-        print(f"  {a['nombre']}: {'ERROR ' + a['error'] if 'error' in a else 'datos OK'}")
+    buscador = leer_buscador(password)
+    fichas = {}
+    if buscador:
+        info = extra.leer(password)
+        for a in buscador["activos"]:
+            fichas[a["s"]] = dict(a.pop("fx", {}), **info.get(a["s"], {}))
+            a["ex"] = a["s"] in info          # ¿hay ya analistas/noticias?
+    datos["buscador"] = buscador
+    datos["fichas_v"] = str(int(datetime.now().timestamp()))
+    os.makedirs(os.path.join(CARPETA, "docs"), exist_ok=True)
+    with open(os.path.join(CARPETA, "docs", "fichas.dat"), "w", encoding="utf-8") as f:
+        json.dump(cifrar(a_json(fichas), password, comprimir=True), f)
     paquete = json.dumps(cifrar(a_json(datos), password, comprimir=True))
     with open(os.path.join(CARPETA, "plantilla_panel.html"), encoding="utf-8") as f:
         html = f.read().replace("__PAQUETE__", paquete.replace("<", "\\u003c"))
-    os.makedirs(os.path.join(CARPETA, "docs"), exist_ok=True)
     with open(os.path.join(CARPETA, "docs", "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
     return datos

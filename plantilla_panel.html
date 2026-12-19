@@ -56,6 +56,9 @@ select{background:var(--card2);color:var(--txt);border:1px solid var(--linea);bo
 #tablaBuscador td.det{background:var(--card2);padding:12px 16px}
 summary{cursor:pointer}
 .mini{font-size:12px;color:var(--gris)}
+.enlaceFicha{color:var(--azul);cursor:pointer;text-decoration:underline;font-size:13px}
+.noticia{padding:10px 0;border-bottom:1px solid var(--linea)} .noticia a{font-weight:600;text-decoration:none}
+.recbar{display:flex;height:18px;border-radius:8px;overflow:hidden;margin:8px 0}
 dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
 </style>
 </head>
@@ -165,6 +168,34 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
     </div>
   </section>
 
+  <section id="s-ficha" class="seccion">
+    <p><button class="boton" style="width:auto" id="fVolver">← Volver</button></p>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:flex-start">
+        <div><h1 id="fNombre"></h1><div class="gris" id="fSub"></div></div>
+        <div style="text-align:right"><div class="total" id="fPrecio"></div><div id="fiSemaforo"></div></div>
+      </div>
+      <div class="cambios" id="fCambios"></div>
+    </div>
+    <div class="card">
+      <h3>Precio de los últimos 2 años y previsión</h3>
+      <p class="gris">La zona sombreada a la derecha es la previsión estadística: dónde acabó el precio 8 de cada 10 veces en el pasado, a 3, 6 y 12 meses. La línea discontinua es lo más normal.</p>
+      <div class="grafico" style="height:340px"><canvas id="cFicha"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>🔮 Intento de previsión</h2>
+      <p class="gris">Nadie puede predecir el precio. Esto junta tres pistas distintas: lo que pasó en el pasado, la tendencia de ahora y lo que esperan los analistas profesionales.</p>
+      <div class="grid g3" id="fPrevision"></div>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3>👔 Qué opinan los analistas</h3><div id="fAnalistas"></div></div>
+      <div class="card"><h3>📐 Patrones y tendencia</h3><div id="fPatrones"></div></div>
+    </div>
+    <div class="card"><h3>⚖️ Resumen: señales a favor y en contra</h3><div id="fResumen"></div></div>
+    <div class="card"><h3>📊 Estadísticas</h3><div class="grid g4" id="fStats"></div></div>
+    <div class="card"><h3>📰 Últimas noticias</h3><p class="gris">De Yahoo Finance, en inglés. Se actualizan varias veces al día.</p><div id="fNoticias"></div></div>
+  </section>
+
   <section id="s-stats" class="seccion">
     <div class="card">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
@@ -231,7 +262,7 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
 "use strict";
 const PAQUETE = JSON.parse(document.getElementById("paquete").textContent);
 const CLAVE_LOCAL = "panel_pass_v1";
-let D = null;
+let D = null, CLAVE = null;
 const graficos = {};
 
 function esc(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -241,13 +272,13 @@ function pct(x,d=2){if(x===null||x===undefined)return "-";return (x>0?"+":"")+nu
 function color(x){return x>0?"verde":x<0?"rojo":"gris";}
 function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 
-async function descifrar(pass){
+async function descifrar(pass, P = PAQUETE){
   pass = pass.normalize("NFC").trim();
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
-  const clave = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(PAQUETE.sal), iterations:PAQUETE.iter, hash:"SHA-256"},
+  const clave = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(P.sal), iterations:P.iter, hash:"SHA-256"},
                                               base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
-  let claro = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(PAQUETE.iv)}, clave, b64(PAQUETE.datos));
-  if(PAQUETE.z) claro = await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
+  let claro = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(P.iv)}, clave, b64(P.datos));
+  if(P.z) claro = await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
   const texto = new TextDecoder().decode(claro);
   try{ return JSON.parse(texto); }
   catch(e){ return JSON.parse(texto.replace(/\bNaN\b|-?\bInfinity\b/g, "null")); }   // datos antiguos
@@ -263,6 +294,7 @@ async function entrar(pass, recordar){
     return;
   }
   if(recordar) localStorage.setItem(CLAVE_LOCAL, pass);
+  CLAVE = pass;
   try{
     D = claro;
     document.getElementById("login").style.display = "none";
@@ -298,7 +330,7 @@ Chart.defaults.borderColor = "#2b3150";
 Chart.defaults.font.family = "Segoe UI, system-ui, sans-serif";
 Chart.defaults.animation = false;
 // Cada pestaña se dibuja al abrirla (un gráfico oculto no puede medir su tamaño)
-const PINTORES = {bot:()=>pintarBot(), ideas:()=>{pintarIdeas(); pintarBuscador();}, objetivo:()=>pintarObjetivo(), stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
+const PINTORES = {bot:()=>pintarBot(), ideas:()=>{pintarIdeas(); pintarBuscador();}, objetivo:()=>pintarObjetivo(), ficha:()=>{}, stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
 function grafico(id, cfg){ if(graficos[id]) graficos[id].destroy(); graficos[id] = new Chart(document.getElementById(id), cfg); }
 const lila="#8b5cf6", azul="#38bdf8", amarillo="#f5b82e", verde="#22c55e", rojo="#ef4444", gris="#9aa0b8";
 
@@ -478,7 +510,7 @@ function pintarBuscador(){
   // Mejor puntuadas: nota más alta, y a igualdad, menos riesgo
   const top = Bq.activos.slice().sort((a,b)=>b.nota-a.nota || a.vol-b.vol).slice(0,8);
   document.getElementById("topNota").textContent = `De ${Bq.activos.length} activos analizados el ${Bq.fecha}. Las que mejor cumplen las reglas del semáforo (tendencia al alza). Que hayan subido no significa que vayan a seguir subiendo.`;
-  document.getElementById("top").innerHTML = top.map(a=>`<div class="kpi">
+  document.getElementById("top").innerHTML = top.map(a=>`<div class="kpi" data-ficha="${esc(a.s)}" style="cursor:pointer">
       <div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(a.n)}</b><span class="mini">${esc(a.s)}</span></div>
       <div class="mini">${esc(a.m)} · ${esc(a.sec)}</div>
       <div style="margin:6px 0">${spark(a.spark)}</div>
@@ -512,7 +544,8 @@ function tabla(){
           <div class="razon">🚀 Ganó +10% o más en un mes el <b>${num(a.p10,0)}%</b> de las veces</div>
           <div class="razon">⚠️ Perdió -10% o más en un mes el <b>${num(a.m10,0)}%</b> de las veces</div>
           <div class="razon">📉 Peor caída en ${num(a.anios,0)} años: <b class="rojo">${pct(a.dd,0)}</b> · se mueve ${num(a.vol,0)}% al año</div>
-          <div class="mini">Calculado con los últimos ${num(a.anios,0)} años. No es una predicción.</div></div></div></td></tr>`;
+          <div class="mini">Calculado con los últimos ${num(a.anios,0)} años. No es una predicción.</div>
+          <p><button class="boton" style="width:auto" data-ficha="${esc(a.s)}">Ver ficha completa y previsión →</button></p></div></div></td></tr>`;
       }
       return f;
     }).join("");
@@ -585,10 +618,134 @@ function calcularObjetivo(){
         }).join("");
         h += `<tr><td colspan="6" class="det"><b>${esc(a.n)} con otros plazos</b> <span class="mini">(datos de ${num(a.anios,1)} años)</span>
           <table style="margin-top:6px"><tr><th>Plazo</th><th>Lo consiguió</th><th>Perdió dinero</th><th>Normalmente</th><th>Lo peor que pasó</th><th>Lo mejor que pasó</th></tr>${filasPlazo}</table>
-          <div class="mini" style="margin-top:6px">Semáforo de hoy: ${chipSemaforo(a.et,a.nota)} · Peor caída: ${pct(a.dd,0)}</div></td></tr>`;
+          <div class="mini" style="margin-top:6px">Semáforo de hoy: ${chipSemaforo(a.et,a.nota)} · Peor caída: ${pct(a.dd,0)}</div>
+          <p><button class="boton" style="width:auto" data-ficha="${esc(a.s)}">Ver ficha completa y previsión →</button></p></td></tr>`;
       }
       return h;
     }).join("") || `<tr><td colspan="6" class="gris">Ningún activo cumple ese nivel de riesgo con este plazo. Prueba con un plazo más largo o un objetivo más pequeño.</td></tr>`);
+}
+// ---------------- Ficha de un activo ----------------
+let FICHAS = null, pestanaAnterior = "ideas";
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-ficha]"); if(!b) return;
+  e.stopPropagation(); abrirFicha(b.dataset.ficha);
+}, true);
+document.getElementById("fVolver").addEventListener("click", ()=>mostrarPestana(pestanaAnterior));
+function mostrarPestana(id){
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("activo", x.dataset.s===id));
+  document.querySelectorAll(".seccion").forEach(s=>s.classList.toggle("activa", s.id==="s-"+id));
+  window.scrollTo({top:0});
+  PINTORES[id]();
+}
+async function cargarFichas(){
+  if(FICHAS) return FICHAS;
+  const r = await fetch("fichas.dat?v=" + encodeURIComponent(D.fichas_v || ""));
+  if(!r.ok) throw new Error("no se pudo descargar fichas.dat");
+  FICHAS = await descifrar(CLAVE, await r.json());
+  return FICHAS;
+}
+async function abrirFicha(simbolo){
+  const act = document.querySelector("nav button.activo");
+  if(act) pestanaAnterior = act.dataset.s;
+  const a = D.buscador.activos.find(x=>x.s===simbolo); if(!a) return;
+  mostrarPestana("ficha");
+  document.getElementById("fNombre").textContent = a.n;
+  document.getElementById("fSub").textContent = `${a.s} · ${a.m} · ${a.sec}`;
+  document.getElementById("fPrecio").textContent = precio(a.p);
+  document.getElementById("fiSemaforo").innerHTML = chipSemaforo(a.et, a.nota);
+  document.getElementById("fCambios").innerHTML = [["1 día",a.c1d],["1 semana",a.c1s],["1 mes",a.c1m],["1 año",a.c1a]]
+    .map(([k,v])=>`<span class="chip ${color(v)}">${k}: ${pct(v,1)}</span>`).join("");
+  ["fPrevision","fAnalistas","fPatrones","fResumen","fNoticias"].forEach(id=>document.getElementById(id).innerHTML = `<p class="gris">Cargando...</p>`);
+  let f = {};
+  try{ f = (await cargarFichas())[simbolo] || {}; }
+  catch(e){ document.getElementById("fPrevision").innerHTML = `<p class="rojo">No se pudo cargar la ficha (${esc(e.message)}). Recarga la página.</p>`; }
+  pintarFicha(a, f);
+}
+function sma(v, n){ return v.map((_,i)=> i<n-1 ? null : v.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n); }
+function pintarFicha(a, f){
+  const p = a.p, hor = [["3m","3 meses",13],["6m","6 meses",26],["1a","1 año",52]];
+  // --- Gráfico con previsión ---
+  if(f.w){
+    const w = f.w, inicio = new Date(f.w0), etiquetas = [];
+    for(let i=0;i<w.length+52;i++){ const d=new Date(inicio.getTime()+i*7*864e5); etiquetas.push(d.toLocaleDateString("es-ES",{month:"short",year:"2-digit"})); }
+    const n = w.length, vacio = Array(n-1).fill(null);
+    const cono = (idx)=>{ const arr = vacio.concat([p]); hor.forEach(([k,,sem],j)=>{ const q=a.q&&a.q[k]; for(let s=(j?hor[j-1][2]:0)+1;s<=sem;s++){ arr.push(s===sem && q ? p*(1+q[idx]/100) : null);} }); return arr; };
+    const media10 = sma(w,10), media40 = sma(w,40);
+    grafico("cFicha", {type:"line", data:{labels:etiquetas, datasets:[
+        {label:"Precio (semanal)", data:w, borderColor:"#e8eaf4", pointRadius:0, borderWidth:1.6},
+        {label:"Media ~50 días", data:media10, borderColor:azul, pointRadius:0, borderWidth:1.2},
+        {label:"Media ~200 días", data:media40, borderColor:amarillo, pointRadius:0, borderWidth:1.2},
+        {label:"Previsión: caso bueno (1 de 10)", data:cono(18), borderColor:"#22c55e88", backgroundColor:"#8b5cf633", pointRadius:2, spanGaps:true, fill:"+1"},
+        {label:"Previsión: caso malo (1 de 10)", data:cono(2), borderColor:"#ef444488", pointRadius:2, spanGaps:true},
+        {label:"Previsión: lo más normal", data:cono(10), borderColor:lila, borderDash:[6,4], pointRadius:3, spanGaps:true}]},
+      options:{maintainAspectRatio:false, interaction:{mode:"index",intersect:false},
+               plugins:{tooltip:{callbacks:{label:c=> c.raw===null?null:` ${c.dataset.label}: ${precio(c.raw)}`}}},
+               scales:{x:{ticks:{maxTicksLimit:10}}}}});
+  }
+  // --- Previsión ---
+  document.getElementById("fPrevision").innerHTML = hor.map(([k,nombre])=>{
+    const q = a.q && a.q[k]; if(!q) return "";
+    const sube = probMayor(q,0);
+    return `<div class="kpi"><div class="t">Dentro de ${nombre}</div>
+      <div class="v">${precio(p*(1+q[10]/100))}</div><div class="gris">lo más normal (${pct(q[10],0)})</div>
+      <div style="margin-top:8px;font-size:14px">8 de cada 10 veces acabó entre <b class="rojo">${precio(p*(1+q[2]/100))}</b> y <b class="verde">${precio(p*(1+q[18]/100))}</b></div>
+      <div style="margin-top:6px;font-size:14px">Subió <b class="${sube>=50?"verde":"rojo"}">${de10(sube)}</b> veces</div></div>`;
+  }).join("") + `<div class="kpi"><div class="t">Lo que esperan los analistas (12 meses)</div>${
+      f.obj ? `<div class="v ${color(f.obj.mean/p-1)}">${precio(f.obj.mean)}</div><div class="gris">precio objetivo medio (${pct((f.obj.mean/p-1)*100,0)})</div>
+      <div style="margin-top:8px;font-size:14px">El más pesimista: <b>${precio(f.obj.low)}</b> · el más optimista: <b>${precio(f.obj.high)}</b></div>`
+      : `<div class="gris" style="margin-top:6px">${a.m==="Cripto"||a.m==="Fondos e índices" ? "Los analistas no ponen precio objetivo a criptos ni fondos." : (a.ex ? "No hay precio objetivo de analistas para este activo." : "Aún no se ha cargado (se van cargando poco a poco, vuelve en unas horas).")}</div>`}</div>`;
+  // --- Analistas ---
+  if(f.rec && Object.values(f.rec).some(x=>x>0)){
+    const r=f.rec, tot=Object.values(r).reduce((x,y)=>x+y,0), comprar=r.strongBuy+r.buy, vender=r.sell+r.strongSell;
+    const seg = [["strongBuy","Compra fuerte","#15803d"],["buy","Comprar","#22c55e"],["hold","Mantener","#9aa0b8"],["sell","Vender","#f97316"],["strongSell","Venta fuerte","#ef4444"]];
+    document.getElementById("fAnalistas").innerHTML =
+      `<p class="frase">De <b>${tot}</b> analistas, <b class="verde">${comprar}</b> dicen comprar, <b>${r.hold}</b> mantener y <b class="rojo">${vender}</b> vender.</p>
+       <div class="recbar">${seg.map(([k,,c])=>r[k]?`<div style="width:${r[k]/tot*100}%;background:${c}" title="${r[k]}"></div>`:"").join("")}</div>
+       <div class="mini">${seg.map(([k,n,c])=>`<span style="color:${c}">■</span> ${n}: ${r[k]}`).join(" · ")}</div>
+       <p class="gris" style="margin-top:10px">Son analistas de bancos y agencias. Se equivocan a menudo, y a veces tienen intereses propios.</p>`;
+  } else {
+    document.getElementById("fAnalistas").innerHTML = `<p class="gris">${a.m==="Cripto"||a.m==="Fondos e índices" ? "No hay recomendaciones de analistas para criptos ni fondos." : (a.ex ? "No hay recomendaciones de analistas para este activo." : "Aún no se ha cargado (se van cargando poco a poco, vuelve en unas horas).")}</p>`;
+  }
+  // --- Patrones ---
+  const lista = [];
+  if(f.max52){
+    const dMax = (p/f.max52-1)*100, dMin = (p/f.min52-1)*100;
+    lista.push([dMax>-5, `Está a ${pct(dMax,0)} de su máximo del último año (${precio(f.max52)})${dMax>-5?": cerca de máximos":""}`]);
+    lista.push([dMin<10 ? false : null, `Está a ${pct(dMin,0)} sobre su mínimo del último año (${precio(f.min52)})${dMin<10?": cerca de mínimos":""}`]);
+  }
+  if(f.alcista_fondo!==null && f.alcista_fondo!==undefined)
+    lista.push([f.alcista_fondo, f.alcista_fondo ? "La media de 50 días va por encima de la de 200: tendencia de fondo alcista" : "La media de 50 días va por debajo de la de 200: tendencia de fondo bajista"]);
+  if(f.cruce) lista.push([f.cruce.tipo==="dorado", f.cruce.tipo==="dorado" ? `"Cruce dorado" el ${f.cruce.fecha}: la media de 50 días cruzó por encima de la de 200 (señal alcista clásica)` : `"Cruce de la muerte" el ${f.cruce.fecha}: la media de 50 días cruzó por debajo de la de 200 (señal bajista clásica)`]);
+  a.raz.forEach(([ok,t])=>lista.push([ok,t]));
+  document.getElementById("fPatrones").innerHTML = lista.map(([ok,t])=>`<div class="razon"><span>${ok===true?"✅":ok===false?"❌":"➖"}</span><span>${esc(t)}</span></div>`).join("");
+  // --- Resumen ---
+  const favor=[], contra=[];
+  (a.nota>=65?favor:a.nota<40?contra:[]).push(`Semáforo ${a.et.toLowerCase()} (${a.nota}/100)`);
+  const q1 = a.q && a.q["1a"];
+  if(q1){ const s1=probMayor(q1,0); (s1>=60?favor:s1<45?contra:[]).push(`En el pasado subió a 1 año ${de10(s1)} veces`); }
+  if(f.obj){ const up=(f.obj.mean/p-1)*100; (up>=10?favor:up<0?contra:[]).push(`Los analistas esperan ${pct(up,0)} de media`); }
+  if(f.rec){ const r=f.rec, tot=Object.values(r).reduce((x,y)=>x+y,0); if(tot){ const c=(r.strongBuy+r.buy)/tot; (c>=0.6?favor:c<0.35?contra:[]).push(`${num(c*100,0)}% de los analistas dicen comprar`);} }
+  if(f.cruce) (f.cruce.tipo==="dorado"?favor:contra).push(f.cruce.tipo==="dorado"?"Último cruce de medias: dorado":"Último cruce de medias: de la muerte");
+  (a.vol<35?favor:a.vol>=70?contra:[]).push(`Riesgo ${a.riesgo.toLowerCase()} (se mueve ${num(a.vol,0)}% al año)`);
+  if(a.dd<=-60) contra.push(`Llegó a caer ${pct(a.dd,0)} desde un máximo`);
+  const veredicto = favor.length>contra.length+1 ? ["verde","Más señales a favor que en contra"] : contra.length>favor.length+1 ? ["rojo","Más señales en contra que a favor"] : ["amarillo","Señales mezcladas"];
+  document.getElementById("fResumen").innerHTML =
+    `<p class="frase"><b class="${veredicto[0]}">${veredicto[1]}</b> <span class="gris">(${favor.length} a favor, ${contra.length} en contra)</span></p>
+     <div class="grid g3"><div>${favor.map(t=>`<div class="razon"><span>✅</span><span>${esc(t)}</span></div>`).join("")||'<p class="gris">Ninguna</p>'}</div>
+     <div>${contra.map(t=>`<div class="razon"><span>❌</span><span>${esc(t)}</span></div>`).join("")||'<p class="gris">Ninguna</p>'}</div></div>
+     <p class="gris">Esto no es una recomendación de compra ni de venta: solo junta pistas. Las noticias no se puntúan, léelas tú abajo.</p>`;
+  // --- Estadísticas ---
+  document.getElementById("fStats").innerHTML =
+    kpi("Nivel de riesgo", esc(a.riesgo), `se mueve ${num(a.vol,0)}% al año`) +
+    kpi("Peor caída", pct(a.dd,0), `en ${num(a.anios,1)} años`, "rojo") +
+    kpi("Subió en un mes", de10(a.prob), "veces, en el pasado") +
+    kpi("RSI", num(a.rsi,0), a.rsi>70?"ha subido muy rápido":a.rsi<30?"ha caído muy rápido":"normal");
+  // --- Noticias ---
+  const nots = f.not || [];
+  document.getElementById("fNoticias").innerHTML = nots.length ? nots.map(n=>`<div class="noticia">
+      ${n.u ? `<a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer">${esc(n.ti)}</a>` : `<b>${esc(n.ti)}</b>`}
+      <div class="mini">${esc(n.fu)} · ${esc(n.fe)}</div>${n.re?`<div style="font-size:14px;margin-top:4px">${esc(n.re)}</div>`:""}</div>`).join("")
+    : `<p class="gris">${a.ex ? "No hay noticias recientes para este activo." : "Aún no se han cargado (se van cargando poco a poco, vuelve en unas horas)."}</p>`;
 }
 </script>
 </body>
