@@ -78,7 +78,7 @@ jobs:
         run: |
           git config user.name "bot-paper-trading"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add estado.cifrado
+          git add estado.cifrado noticias_clave.txt
           git diff --cached --quiet && exit 0
           git commit -m "Revisión del bot $(date '+%d/%m/%Y %H:%M')"
           git pull --rebase -X theirs
