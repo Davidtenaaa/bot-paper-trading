@@ -133,6 +133,11 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
       <div class="grafico" id="lGraficoCaja" style="display:none"><canvas id="cLista"></canvas></div>
       <div class="tabla" style="margin-top:14px"><table id="lTengo"></table></div>
     </div>
+    <div class="card" id="lMundoCaja" style="display:none">
+      <h2>🌍 Noticias del mundo que afectan a tu lista</h2>
+      <p class="gris">La IA lee las noticias importantes (guerras, crisis, tipos de interés, empresas...) y marca a qué afectan. Es una opinión, no una predicción segura.</p>
+      <div id="lMundo"></div>
+    </div>
     <div class="card">
       <h2>👀 Vigilando</h2>
       <div class="tabla"><table id="lVigilo"></table></div>
@@ -155,6 +160,12 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
   <section id="s-ideas" class="seccion">
     <div class="aviso">💡 Esto es un <b>semáforo orientativo</b> calculado con reglas sencillas (tendencias y medias). No sabe el futuro y <b>no es una recomendación</b>: úsalo para encontrar cosas que mirar con calma y aprender a leer el mercado.</div>
     <div id="buscadorVacio" class="card gris" style="display:none">El buscador se está preparando: analiza unas 580 acciones, criptos y fondos una vez al día. Aparecerá en la próxima revisión.</div>
+    <div class="card" id="mundoCard" style="display:none">
+      <h2>🌍 Noticias que mueven el mercado</h2>
+      <p class="gris" id="mundoNota"></p>
+      <p class="frase" id="mundoResumen"></p>
+      <div id="mundo"></div>
+    </div>
     <div id="buscador">
       <div class="card">
         <h2>⭐ Mejor puntuadas hoy</h2>
@@ -249,6 +260,7 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
     </div>
     <div class="card"><h3>⚖️ Resumen: señales a favor y en contra</h3><div id="fResumen"></div></div>
     <div class="card"><h3>📊 Estadísticas</h3><div class="grid g4" id="fStats"></div></div>
+    <div class="card" id="fMundoCaja" style="display:none"><h3>🌍 Noticias del mundo que le pueden afectar</h3><p class="gris">Según la IA que lee las noticias. Es una opinión, no una predicción segura.</p><div id="fMundo"></div></div>
     <div class="card"><h3>📰 Últimas noticias</h3><p class="gris">De Yahoo Finance, en inglés. Se actualizan varias veces al día.</p><div id="fNoticias"></div></div>
   </section>
 
@@ -393,7 +405,7 @@ Chart.defaults.borderColor = "#2b3150";
 Chart.defaults.font.family = "Segoe UI, system-ui, sans-serif";
 Chart.defaults.animation = false;
 // Cada pestaña se dibuja al abrirla (un gráfico oculto no puede medir su tamaño)
-const PINTORES = {bot:()=>pintarBot(), ideas:()=>{pintarIdeas(); pintarBuscador();}, objetivo:()=>pintarObjetivo(), ficha:()=>{}, lista:()=>pintarLista(), stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
+const PINTORES = {bot:()=>pintarBot(), ideas:()=>{pintarMundo(); pintarIdeas(); pintarBuscador();}, objetivo:()=>pintarObjetivo(), ficha:()=>{}, lista:()=>pintarLista(), stats:()=>pintarStats(), prueba:()=>pintarPrueba(), ayuda:()=>{}};
 function grafico(id, cfg){ if(graficos[id]) graficos[id].destroy(); graficos[id] = new Chart(document.getElementById(id), cfg); }
 const lila="#8b5cf6", azul="#38bdf8", amarillo="#f5b82e", verde="#22c55e", rojo="#ef4444", gris="#9aa0b8";
 
@@ -841,6 +853,11 @@ function pintarFicha(a, f){
   const nts = (f.not||[]), npos = nts.filter(n=>n.to>0).length, nneg = nts.filter(n=>n.to<0).length;
   if(npos>nneg) favor.push(`Noticias recientes con tono positivo (${npos} positivas, ${nneg} negativas)`);
   else if(nneg>npos) contra.push(`Noticias recientes con tono negativo (${nneg} negativas, ${npos} positivas)`);
+  const ev = eventosDe(a), evSube = ev.filter(([e])=>e.impacto==="sube").length, evBaja = ev.filter(([e])=>e.impacto==="baja").length;
+  if(evSube>evBaja) favor.push(`La IA ve noticias del mundo que le pueden favorecer (${evSube} a favor, ${evBaja} en contra)`);
+  else if(evBaja>evSube) contra.push(`La IA ve noticias del mundo que le pueden perjudicar (${evBaja} en contra, ${evSube} a favor)`);
+  document.getElementById("fMundoCaja").style.display = ev.length ? "" : "none";
+  document.getElementById("fMundo").innerHTML = ev.map(([e,por])=>eventoHtml(e,por)).join("");
   const veredicto = favor.length>contra.length+1 ? ["verde","Más señales a favor que en contra"] : contra.length>favor.length+1 ? ["rojo","Más señales en contra que a favor"] : ["amarillo","Señales mezcladas"];
   document.getElementById("fResumen").innerHTML =
     `<p class="frase"><b class="${veredicto[0]}">${veredicto[1]}</b> <span class="gris">(${favor.length} a favor, ${contra.length} en contra)</span></p>
@@ -864,6 +881,36 @@ function pintarFicha(a, f){
 const CLAVE_LISTA = "mi_lista_v1";
 let fichaActual = null, listaLista = false, borrado = null;
 function tonoChip(t){ return t>0 ? "🟢" : t<0 ? "🔴" : "⚪"; }
+// ---------------- Noticias del mundo leídas por la IA ----------------
+function sectorIA(a){ return a.m==="Cripto" ? "Cripto" : a.sec==="Fondo" ? "Bolsa en general" : a.sec; }
+function eventosDe(a){
+  const M = D.mundo; if(!M || !M.eventos) return [];
+  const out = [];
+  M.eventos.forEach(e=>{
+    if((e.activos||[]).includes(a.s)) out.push([e,"directo"]);
+    else if((e.sectores||[]).includes(sectorIA(a))) out.push([e,"sector"]);
+  });
+  return out;
+}
+function eventoHtml(e, por){
+  const ic = e.impacto==="sube" ? ["🟢","verde","Puede subir"] : e.impacto==="baja" ? ["🔴","rojo","Puede bajar"] : ["⚪","gris","Efecto incierto"];
+  const fz = "●".repeat(e.fuerza||1) + "○".repeat(3-(e.fuerza||1));
+  const extra = por==="directo" ? "Le afecta directamente" : por==="sector" ? "Le afecta por su sector" : (por||"");
+  const fuentes = (e.fuentes||[]).map(t=> t.u ? `<a href="${esc(t.u)}" target="_blank" rel="noopener noreferrer">${esc(t.fu)}</a>` : esc(t.fu)).join(" · ");
+  const quien = [...(e.sectores||[]).map(esc), ...(e.activos||[]).map(s=>{ const x=activo(s); return `<span class="enlaceFicha" data-ficha="${esc(s)}">${esc(x?x.n:s)}</span>`; })].join(", ");
+  return `<div class="noticia"><b>${ic[0]} ${esc(e.titulo)}</b>
+    <div style="font-size:14px;margin-top:4px">${esc(e.explicacion)}</div>
+    <div class="mini"><b class="${ic[1]}">${ic[2]}</b> · fuerza ${fz}${quien?` · ${quien}`:""}${extra?` · <i>${esc(extra)}</i>`:""}</div>
+    ${fuentes?`<div class="mini gris">Fuentes: ${fuentes}</div>`:""}</div>`;
+}
+function pintarMundo(){
+  const M = D.mundo; if(!M || !M.eventos) return;
+  document.getElementById("mundoCard").style.display = "";
+  const animo = {positivo:"🟢 positivo", negativo:"🔴 negativo", mixto:"🟡 mixto", tranquilo:"⚪ tranquilo"}[M.animo] || M.animo;
+  document.getElementById("mundoNota").textContent = `Una IA lee cada poco las noticias importantes del mundo y explica a qué pueden afectar. Última lectura: ${M.fecha} (hora UTC). Es una opinión automática: a veces sale una noticia mala y la bolsa sube igual.`;
+  document.getElementById("mundoResumen").innerHTML = `<b>Ánimo del mercado: ${esc(animo)}.</b> ${esc(M.resumen)}`;
+  document.getElementById("mundo").innerHTML = M.eventos.map(e=>eventoHtml(e)).join("");
+}
 function leerLista(){ try{ return JSON.parse(localStorage.getItem(CLAVE_LISTA)) || []; }catch(e){ return []; } }
 function guardarLista(l){ localStorage.setItem(CLAVE_LISTA, JSON.stringify(l)); }
 function activo(s){ return D.buscador ? D.buscador.activos.find(x=>x.s===s) : null; }
@@ -1007,6 +1054,11 @@ async function pintarLista(){
     }
   } else document.getElementById("lGraficoCaja").style.display = "none";
   const simbolos = [...new Set(l.map(x=>x.s))];
+  const evLista = new Map();
+  simbolos.forEach(s=>{ const a=activo(s); if(a) eventosDe(a).forEach(([e,por])=>{
+    const k=e.titulo; if(!evLista.has(k)) evLista.set(k,[e,[]]); evLista.get(k)[1].push(a.n + (por==="sector"?" (por su sector)":"")); }); });
+  document.getElementById("lMundoCaja").style.display = evLista.size ? "" : "none";
+  document.getElementById("lMundo").innerHTML = [...evLista.values()].map(([e,nombres])=>eventoHtml(e, "Afecta a: "+nombres.join(", "))).join("");
   const noticias = [];
   if(F) simbolos.forEach(s=>{ const a=activo(s); (F[s]&&F[s].not||[]).forEach(n=>noticias.push([a?a.n:s, s, n])); });
   noticias.sort((x,y)=> (y[2].fe||"").localeCompare(x[2].fe||""));

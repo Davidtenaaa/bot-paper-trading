@@ -52,6 +52,14 @@ jobs:
       - name: Analistas y noticias (unos pocos activos cada vez)
         run: python extra.py
         continue-on-error: true
+      - name: Noticias del mundo leídas por la IA
+        run: python noticias_ia.py
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NOTICIAS_MODELO: claude-haiku-5-5
+          NOTICIAS_HORAS: "1"
+          NOTICIAS_YOUTUBE: ""
       - name: ¿Acierta la previsión? (prueba a ciegas, una vez al mes)
         run: python probar_prevision.py
         continue-on-error: true
