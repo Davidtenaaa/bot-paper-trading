@@ -253,6 +253,17 @@ def leer_buscador(password):
     return None
 
 
+def euros_por_dolar():
+    """Cuántos euros vale 1 dólar (para mostrar los precios en euros). None si falla."""
+    try:
+        import yfinance as yf
+        c = yf.download("EURUSD=X", period="5d", progress=False, auto_adjust=True)["Close"].dropna()
+        v = float(c.iloc[-1].item() if hasattr(c.iloc[-1], "item") else c.iloc[-1])
+        return round(1 / v, 6) if 0.5 < v < 2 else None
+    except Exception:
+        return None
+
+
 def generar(est, password):
     import extra
     datos = recoger_datos(est)
@@ -265,6 +276,7 @@ def generar(est, password):
             a["ex"] = a["s"] in info          # ¿hay ya analistas/noticias?
     datos["buscador"] = buscador
     datos["fichas_v"] = str(int(datetime.now().timestamp()))
+    datos["eur_por_usd"] = euros_por_dolar()
     import noticias_ia
     mundo = noticias_ia.leer(password)
     if mundo.get("eventos"):

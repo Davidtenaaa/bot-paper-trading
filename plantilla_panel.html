@@ -122,7 +122,7 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
       </div>
       <div class="filtros" id="lDatosCompra" style="align-items:center">
         <label>Invertí <input id="lEuros" type="number" min="0" step="any" value="50" style="width:100px"> €</label>
-        <label>a un precio de <input id="lPrecio" type="number" min="0" step="any" style="width:120px"></label>
+        <label>a un precio de <input id="lPrecio" type="number" min="0" step="any" style="width:120px"> € por acción</label>
         <label>el día <input id="lFecha" type="date"></label>
       </div>
       <p><button class="boton" style="width:auto" id="lAnadir">Añadir</button> <span id="lMsg" class="gris"></span></p>
@@ -343,6 +343,11 @@ const graficos = {};
 function esc(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function num(x,d=2){if(x===null||x===undefined||isNaN(x))return "-";return Number(x).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});}
 function precio(x){if(x===null||x===undefined)return "-";const a=Math.abs(x);return num(x,a>=1000?0:a>=1?2:4);}
+// Monedas: las acciones de EE.UU., las criptos y los fondos cotizan en dólares; las españolas (.MC) en euros.
+function enDolares(s){ return !/\.MC$/.test(s||""); }
+function aEur(x, s){ return (x===null||x===undefined) ? x : (enDolares(s) && D.eur_por_usd ? x*D.eur_por_usd : x); }
+function precioE(x, s){ if(x===null||x===undefined) return "-"; return enDolares(s) && !D.eur_por_usd ? precio(x)+" $" : precio(aEur(x,s))+" €"; }
+function precioDolar(x){ return x===null||x===undefined ? "-" : precio(x)+" $"; }
 function pct(x,d=2){if(x===null||x===undefined)return "-";return (x>0?"+":"")+num(x,d)+"%";}
 function color(x){return x>0?"verde":x<0?"rojo":"gris";}
 function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
@@ -445,11 +450,11 @@ function pintarBot(){
   document.getElementById("botActivos").innerHTML = B.activos.map(a=>{
     let estado;
     if(a.error) estado = `<span class="rojo">Error al descargar precios</span>`;
-    else if(a.comprado) estado = `<b>Comprado</b> a ${precio(a.precio_entrada)} (${esc(a.fecha_entrada)})`;
+    else if(a.comprado) estado = `<b>Comprado</b> a ${precioDolar(a.precio_entrada)} (${esc(a.fecha_entrada)})`;
     else estado = "En efectivo, esperando señal de compra";
     const t = a.tendencia==="Alcista" ? `<span class="chip verde">▲ Alcista</span>` : a.tendencia==="Bajista" ? `<span class="chip rojo">▼ Bajista</span>` : `<span class="chip gris">-</span>`;
     return `<div class="kpi"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${esc(a.nombre)}</b>${t}</div>
-      <div class="gris" style="margin:4px 0">Precio: ${precio(a.precio)}</div>
+      <div class="gris" style="margin:4px 0">Precio: ${precioDolar(a.precio)}</div>
       <div style="font-size:14px">${estado}</div>
       <div style="display:flex;justify-content:space-between;margin-top:8px"><span>${num(a.valor)} €</span><b class="${color(a.resultado_pct)}">${pct(a.resultado_pct)}</b></div></div>`;
   }).join("");
@@ -457,7 +462,7 @@ function pintarBot(){
   const filas = ops.slice().reverse().map(o=>{
     const b = o.beneficio===null||o.beneficio===undefined ? "" : `<span class="${color(o.beneficio)}">${num(o.beneficio)} € (${pct(o.rentabilidad_pct)})</span>`;
     const tipo = o.tipo==="COMPRA" ? `<span class="chip verde">COMPRA</span>` : `<span class="chip rojo">VENTA</span>`;
-    return `<tr><td>${esc(o.fecha)}</td><td>${esc(o.activo)}</td><td>${tipo}</td><td>${precio(o.precio)}</td><td>${b}</td><td>${esc(o.motivo)}</td></tr>`;
+    return `<tr><td>${esc(o.fecha)}</td><td>${esc(o.activo)}</td><td>${tipo}</td><td>${precioDolar(o.precio)}</td><td>${b}</td><td>${esc(o.motivo)}</td></tr>`;
   }).join("");
   document.getElementById("tablaOps").innerHTML = "<tr><th>Fecha</th><th>Activo</th><th>Tipo</th><th>Precio</th><th>Beneficio</th><th>Motivo</th></tr>" +
     (filas || `<tr><td colspan="6" class="gris">Todavía no ha hecho ninguna operación. Solo compra cuando la media rápida cruza por encima de la lenta, y eso puede tardar días o semanas.</td></tr>`);
@@ -475,7 +480,7 @@ function pintarIdeas(){
     const razones = i.razones.map(r=>`<div class="razon"><span>${r.ok===true?"✅":r.ok===false?"❌":"➖"}</span><span>${esc(r.texto)}</span></div>`).join("");
     return `<div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(a.nombre)}</h3><span class="chip ${cls}">${emoji} ${esc(i.etiqueta)}</span></div>
-      <div class="gris" style="margin:4px 0 8px">Precio: ${precio(a.precio)}</div>
+      <div class="gris" style="margin:4px 0 8px">Precio: ${precioDolar(a.precio)}</div>
       <div class="barra"><div style="width:${i.nota}%;background:${col}"></div></div>
       <div class="gris" style="margin:4px 0 6px">Nota técnica: <b>${i.nota}/100</b></div>
       <div class="cambios">${cambios}</div>
@@ -642,7 +647,7 @@ function tabla(){
     "<tr><th>Activo</th><th>Precio</th><th>1 mes</th><th>1 año</th><th>Últimos meses</th><th>Semáforo</th><th>Riesgo</th></tr>" +
     l.slice(0,mostrar).map(a=>{
       let f = `<tr class="fila" data-s="${esc(a.s)}"><td><b>${esc(a.n)}</b><div class="mini">${esc(a.s)} · ${esc(a.m)} · ${esc(a.sec)}</div></td>
-        <td>${precio(a.p)}</td><td class="${color(a.c1m)}">${pct(a.c1m,1)}</td><td class="${color(a.c1a)}">${pct(a.c1a,1)}</td>
+        <td>${precioE(a.p,a.s)}</td><td class="${color(a.c1m)}">${pct(a.c1m,1)}</td><td class="${color(a.c1a)}">${pct(a.c1a,1)}</td>
         <td>${spark(a.spark)}</td><td>${chipSemaforo(a.et,a.nota)}</td><td>${esc(a.riesgo)} <span class="enlaceFicha">Ver ficha →</span></td></tr>`;
       if(abierto===a.s){
         const raz = a.raz.map(([ok,t])=>`<div class="razon"><span>${ok===true?"✅":ok===false?"❌":"➖"}</span><span>${esc(t)}</span></div>`).join("");
@@ -727,7 +732,7 @@ function calcularObjetivo(){
       const a=f.a;
       const raro = f.mediana > 100 ? `<div class="mini amarillo">⚠️ Subió de forma excepcional en el pasado: es muy difícil que se repita</div>` : "";
       let h = `<tr class="fila" data-s="${esc(a.s)}"><td><b>${esc(a.n)}</b><div class="mini">${esc(a.s)} · ${esc(a.m)} · riesgo ${esc(a.riesgo)}</div>${raro}</td>
-        <td>${precio(a.p)}</td>
+        <td>${precioE(a.p,a.s)}</td>
         <td><b class="${f.exito>=50?"verde":f.exito>=25?"amarillo":"rojo"}">${de10(f.exito)}</b></td>
         <td class="${f.perder>=30?"rojo":f.perder>=15?"amarillo":"verde"}">${de10(f.perder)}</td>
         <td>${euros(f.mediana)}</td><td class="rojo">${euros(f.malo)}</td><td class="verde">${euros(f.bueno)}</td></tr>`;
@@ -773,7 +778,7 @@ async function abrirFicha(simbolo){
   mostrarPestana("ficha");
   document.getElementById("fNombre").textContent = a.n;
   document.getElementById("fSub").textContent = `${a.s} · ${a.m} · ${a.sec}`;
-  document.getElementById("fPrecio").textContent = precio(a.p);
+  document.getElementById("fPrecio").textContent = precioE(a.p, a.s) + (enDolares(a.s) && D.eur_por_usd ? ` (${precioDolar(a.p)})` : "");
   document.getElementById("fiSemaforo").innerHTML = chipSemaforo(a.et, a.nota);
   document.getElementById("fCambios").innerHTML = [["1 día",a.c1d],["1 semana",a.c1s],["1 mes",a.c1m],["1 año",a.c1a]]
     .map(([k,v])=>`<span class="chip ${color(v)}">${k}: ${pct(v,1)}</span>`).join("");
@@ -801,7 +806,7 @@ function pintarFicha(a, f){
         {label:"Previsión: caso malo (1 de 10)", data:cono(2), borderColor:"#ef444488", pointRadius:2, spanGaps:true},
         {label:"Previsión: lo más normal", data:cono(10), borderColor:lila, borderDash:[6,4], pointRadius:3, spanGaps:true}]},
       options:{maintainAspectRatio:false, interaction:{mode:"index",intersect:false},
-               plugins:{tooltip:{callbacks:{label:c=> c.raw===null?null:` ${c.dataset.label}: ${precio(c.raw)}`}}},
+               plugins:{tooltip:{callbacks:{label:c=> c.raw===null?null:` ${c.dataset.label}: ${precioE(c.raw,a.s)}`}}},
                scales:{x:{ticks:{maxTicksLimit:10}}}}});
   }
   // --- Previsión ---
@@ -809,12 +814,12 @@ function pintarFicha(a, f){
     const q = a.q && a.q[k]; if(!q) return "";
     const sube = probMayor(q,0);
     return `<div class="kpi"><div class="t">Dentro de ${nombre}</div>
-      <div class="v">${precio(p*(1+q[10]/100))}</div><div class="gris">lo más normal (${pct(q[10],0)})</div>
-      <div style="margin-top:8px;font-size:14px">8 de cada 10 veces acabó entre <b class="rojo">${precio(p*(1+q[2]/100))}</b> y <b class="verde">${precio(p*(1+q[18]/100))}</b></div>
+      <div class="v">${precioE(p*(1+q[10]/100),a.s)}</div><div class="gris">lo más normal (${pct(q[10],0)})</div>
+      <div style="margin-top:8px;font-size:14px">8 de cada 10 veces acabó entre <b class="rojo">${precioE(p*(1+q[2]/100),a.s)}</b> y <b class="verde">${precioE(p*(1+q[18]/100),a.s)}</b></div>
       <div style="margin-top:6px;font-size:14px">Subió <b class="${sube>=50?"verde":"rojo"}">${de10(sube)}</b> veces</div></div>`;
   }).join("") + `<div class="kpi"><div class="t">Lo que esperan los analistas (12 meses)</div>${
-      f.obj ? `<div class="v ${color(f.obj.mean/p-1)}">${precio(f.obj.mean)}</div><div class="gris">precio objetivo medio (${pct((f.obj.mean/p-1)*100,0)})</div>
-      <div style="margin-top:8px;font-size:14px">El más pesimista: <b>${precio(f.obj.low)}</b> · el más optimista: <b>${precio(f.obj.high)}</b></div>`
+      f.obj ? `<div class="v ${color(f.obj.mean/p-1)}">${precioE(f.obj.mean,a.s)}</div><div class="gris">precio objetivo medio (${pct((f.obj.mean/p-1)*100,0)})</div>
+      <div style="margin-top:8px;font-size:14px">El más pesimista: <b>${precioE(f.obj.low,a.s)}</b> · el más optimista: <b>${precioE(f.obj.high,a.s)}</b></div>`
       : `<div class="gris" style="margin-top:6px">${a.m==="Cripto"||a.m==="Fondos e índices" ? "Los analistas no ponen precio objetivo a criptos ni fondos." : (a.ex ? "No hay precio objetivo de analistas para este activo." : "Aún no se ha cargado (se van cargando poco a poco, vuelve en unas horas).")}</div>`}</div>`;
   // --- Analistas ---
   if(f.rec && Object.values(f.rec).some(x=>x>0)){
@@ -832,8 +837,8 @@ function pintarFicha(a, f){
   const lista = [];
   if(f.max52){
     const dMax = (p/f.max52-1)*100, dMin = (p/f.min52-1)*100;
-    lista.push([dMax>-5, `Está a ${pct(dMax,0)} de su máximo del último año (${precio(f.max52)})${dMax>-5?": cerca de máximos":""}`]);
-    lista.push([dMin<10 ? false : null, `Está a ${pct(dMin,0)} sobre su mínimo del último año (${precio(f.min52)})${dMin<10?": cerca de mínimos":""}`]);
+    lista.push([dMax>-5, `Está a ${pct(dMax,0)} de su máximo del último año (${precioE(f.max52,a.s)})${dMax>-5?": cerca de máximos":""}`]);
+    lista.push([dMin<10 ? false : null, `Está a ${pct(dMin,0)} sobre su mínimo del último año (${precioE(f.min52,a.s)})${dMin<10?": cerca de mínimos":""}`]);
   }
   if(f.alcista_fondo!==null && f.alcista_fondo!==undefined)
     lista.push([f.alcista_fondo, f.alcista_fondo ? "La media de 50 días va por encima de la de 200: tendencia de fondo alcista" : "La media de 50 días va por debajo de la de 200: tendencia de fondo bajista"]);
@@ -943,11 +948,16 @@ function prepararCompra(){
     document.getElementById("lPrecio").value = precioEnFecha(a, document.getElementById("lFecha").value);
 }
 // Precio aproximado (cierre semanal) en la fecha de compra; si no hay datos, el actual.
+// Precio de compra en euros (las entradas antiguas guardaban el precio en la moneda del activo)
+function precioCompraEur(x){ return x.mon==="EUR" ? x.precio : aEur(x.precio, x.s); }
 function precioEnFecha(a, fecha){
   const f = FICHAS && FICHAS[a.s];
-  if(!f || !f.w || !fecha || fecha >= hoyISO()) return a.p;
-  const j = Math.round((new Date(fecha) - new Date(f.w0)) / (7*864e5));
-  return (j >= 0 && j < f.w.length && f.w[j] > 0) ? +f.w[j].toPrecision(6) : a.p;
+  let p = a.p;
+  if(f && f.w && fecha && fecha < hoyISO()){
+    const j = Math.round((new Date(fecha) - new Date(f.w0)) / (7*864e5));
+    if(j >= 0 && j < f.w.length && f.w[j] > 0) p = f.w[j];
+  }
+  return +aEur(p, a.s).toPrecision(6);
 }
 async function pintarLista(){
   const msg = document.getElementById("lMsg");
@@ -965,7 +975,7 @@ async function pintarLista(){
       if(tipo==="tengo"){
         const euros = parseFloat(document.getElementById("lEuros").value), precio = parseFloat(document.getElementById("lPrecio").value);
         if(!(euros>0) || !(precio>0)){ msg.textContent = "Pon cuánto invertiste y a qué precio."; return; }
-        anadir({s:a.s, tipo, euros, precio, fecha: document.getElementById("lFecha").value || hoyISO()});
+        anadir({s:a.s, tipo, euros, precio, mon:"EUR", fecha: document.getElementById("lFecha").value || hoyISO()});
       } else anadir({s:a.s, tipo});
       msg.textContent = `Añadido: ${a.n}.`;
       document.getElementById("lBuscar").value = ""; delete document.getElementById("lPrecio").dataset.tocado;
@@ -991,7 +1001,7 @@ async function pintarLista(){
         const nueva = JSON.parse(decodeURIComponent(escape(atob(t.value.trim()))));
         if(!Array.isArray(nueva)) throw 0;
         const limpia = nueva.filter(x=>x && typeof x.s==="string" && (x.tipo==="tengo"||x.tipo==="vigilo"))
-          .map(x=>x.tipo==="tengo" ? {s:x.s, tipo:"tengo", euros:Number(x.euros)||0, precio:Number(x.precio)||0, fecha:String(x.fecha||"").slice(0,10)} : {s:x.s, tipo:"vigilo"});
+          .map(x=>x.tipo==="tengo" ? {s:x.s, tipo:"tengo", euros:Number(x.euros)||0, precio:Number(x.precio)||0, mon: x.mon==="EUR" ? "EUR" : undefined, fecha:String(x.fecha||"").slice(0,10)} : {s:x.s, tipo:"vigilo"});
         guardarLista(leerLista().concat(limpia)); t.style.display="none";
         document.getElementById("lMsg2").textContent = `Añadidos ${limpia.length} elementos.`; pintarLista();
       }catch(e){ document.getElementById("lMsg2").textContent = "Ese código no es válido."; }
@@ -1003,10 +1013,10 @@ async function pintarLista(){
   let inv=0, val=0, dia=0;
   const filasT = l.map((x,i)=>[x,i]).filter(([x])=>x.tipo==="tengo").map(([x,i])=>{
     const a = activo(x.s); if(!a) return `<tr><td>${esc(x.s)}</td><td colspan="7" class="gris">Ya no está en el buscador</td><td><span class="enlaceFicha" data-quitar="${i}">Quitar</span></td></tr>`;
-    const v = x.euros * a.p / x.precio, g = v - x.euros; inv += x.euros; val += v; dia += v - v/(1+(a.c1d||0)/100);
+    const v = x.euros * aEur(a.p,a.s) / precioCompraEur(x), g = v - x.euros; inv += x.euros; val += v; dia += v - v/(1+(a.c1d||0)/100);
     return `<tr><td><b class="enlaceFicha" data-ficha="${esc(a.s)}">${esc(a.n)}</b><div class="mini">${esc(a.s)} · desde ${esc(x.fecha)}</div></td>
       <td>${num(x.euros)} €</td><td><b>${num(v)} €</b></td><td class="${color(g)}">${g>=0?"+":""}${num(g)} € (${pct(g/x.euros*100,1)})</td>
-      <td>${precio(x.precio)} → ${precio(a.p)}</td><td class="${color(a.c1d)}">${pct(a.c1d,1)}</td><td>${chipSemaforo(a.et,a.nota)}</td>
+      <td>${precio(precioCompraEur(x))} € → ${precioE(a.p,a.s)}</td><td class="${color(a.c1d)}">${pct(a.c1d,1)}</td><td>${chipSemaforo(a.et,a.nota)}</td>
       <td>${spark(a.spark)}</td><td><span class="enlaceFicha" data-quitar="${i}">Quitar</span></td></tr>`;
   });
   document.getElementById("lTengo").innerHTML = filasT.length ?
@@ -1020,7 +1030,7 @@ async function pintarLista(){
   const filasV = l.map((x,i)=>[x,i]).filter(([x])=>x.tipo==="vigilo").map(([x,i])=>{
     const a = activo(x.s); if(!a) return "";
     return `<tr><td><b class="enlaceFicha" data-ficha="${esc(a.s)}">${esc(a.n)}</b><div class="mini">${esc(a.s)} · ${esc(a.m)}</div></td>
-      <td>${precio(a.p)}</td><td class="${color(a.c1d)}">${pct(a.c1d,1)}</td><td class="${color(a.c1m)}">${pct(a.c1m,1)}</td>
+      <td>${precioE(a.p,a.s)}</td><td class="${color(a.c1d)}">${pct(a.c1d,1)}</td><td class="${color(a.c1m)}">${pct(a.c1m,1)}</td>
       <td>${spark(a.spark)}</td><td>${chipSemaforo(a.et,a.nota)}</td><td><span class="enlaceFicha" data-quitar="${i}">Quitar</span></td></tr>`;
   });
   document.getElementById("lVigilo").innerHTML = filasV.length ?
@@ -1040,7 +1050,7 @@ async function pintarLista(){
         tengo.forEach(x=>{
           const w = F[x.s] && F[x.s].w; if(!w) return;
           const j = i - (n - w.length); if(j<0) return;
-          if(d >= new Date(x.fecha)){ v += x.euros * w[j] / x.precio; c += x.euros; alguno=true; }
+          if(d >= new Date(x.fecha)){ v += x.euros * aEur(w[j],x.s) / precioCompraEur(x); c += x.euros; alguno=true; }
         });
         if(alguno){ total[i]=v; invertido[i]=c; }
       }
