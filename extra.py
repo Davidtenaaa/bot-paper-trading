@@ -109,8 +109,10 @@ def main():
     activos = sorted(buscador["activos"],
                      key=lambda a: (a["s"] in datos, datos.get(a["s"], {}).get("t", 0),
                                     prioridad.get(a["s"], 99), -a["nota"]))
+    faltan = sum(1 for a in buscador["activos"] if a["s"] not in datos)
+    cuantos = 100 if faltan else POR_REVISION     # al principio, más deprisa
     hechos = 0
-    for a in activos[:POR_REVISION]:
+    for a in activos[:cuantos]:
         try:
             datos[a["s"]] = recoger(a["s"], a["m"] not in ("Cripto", "Fondos e índices"))
             hechos += 1
@@ -118,7 +120,7 @@ def main():
             print("  Extra: fallo en", a["s"], str(e)[:80])
         time.sleep(0.5)
     guardar(datos, password)
-    print(f"Extra: {hechos} activos actualizados; {len(datos)} con datos de analistas/noticias.")
+    print(f"Extra: {hechos} activos actualizados; {len(datos)} con datos de analistas/noticias; faltan {max(faltan - hechos, 0)}.")
 
 
 if __name__ == "__main__":
