@@ -45,16 +45,20 @@ def url_segura(n):
     return None
 
 
-def recoger(simbolo):
+def recoger(simbolo, con_analistas=True):
     t = yf.Ticker(simbolo)
     out = {"t": time.time()}
     try:
+        if not con_analistas:
+            raise LookupError
         pt = t.get_analyst_price_targets() or {}
         if pt.get("mean"):
             out["obj"] = {k: pt.get(k) for k in ("low", "mean", "median", "high")}
     except Exception:
         pass
     try:
+        if not con_analistas:
+            raise LookupError
         rs = t.get_recommendations_summary()
         if rs is not None and len(rs):
             fila = rs.iloc[0]
@@ -93,7 +97,7 @@ def main():
     hechos = 0
     for a in activos[:POR_REVISION]:
         try:
-            datos[a["s"]] = recoger(a["s"])
+            datos[a["s"]] = recoger(a["s"], a["m"] not in ("Cripto", "Fondos e índices"))
             hechos += 1
         except Exception as e:
             print("  Extra: fallo en", a["s"], str(e)[:80])

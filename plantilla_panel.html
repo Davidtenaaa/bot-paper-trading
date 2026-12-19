@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Mi panel de inversión</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo-180.png">
+<meta name="theme-color" content="#0f1220">
 <style>
 :root{--bg:#0f1220;--card:#181c2f;--card2:#20253c;--txt:#e8eaf4;--gris:#9aa0b8;--linea:#2b3150;
 --verde:#22c55e;--rojo:#ef4444;--amarillo:#f5b82e;--lila:#8b5cf6;--azul:#38bdf8}
@@ -66,7 +69,7 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
 
 <div id="login">
   <div class="card">
-    <div style="font-size:44px">🔒</div>
+    <img src="logo.svg" alt="" width="72" height="72" style="border-radius:18px">
     <h2>Mi panel de inversión</h2>
     <p class="gris">Escribe tu contraseña para ver el panel.</p>
     <form id="formLogin">
@@ -81,10 +84,13 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
 <div id="panel" class="envoltura">
   <div class="aviso">⚠️ Todo es <b>dinero ficticio</b> y con fines de aprendizaje. Nada de esta página es una recomendación de inversión. Lo que pasó en el pasado no garantiza lo que pasará.</div>
   <header>
-    <div>
-      <div class="gris">Valor de la cartera del bot</div>
+    <div style="display:flex;gap:14px;align-items:center">
+      <img src="logo.svg" alt="" width="54" height="54" style="border-radius:14px">
+      <div>
+      <div class="gris">Mi panel de inversión · cartera del bot</div>
       <div class="total" id="hTotal"></div>
       <div id="hResultado" style="font-size:18px;font-weight:600"></div>
+      </div>
     </div>
     <div class="gris" style="text-align:right" id="hFechas"></div>
   </header>
