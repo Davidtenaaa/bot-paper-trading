@@ -112,7 +112,7 @@ def main():
         print("Demasiados fallos de descarga; se mantiene el análisis anterior.")
         return
     datos = {"fecha": datetime.now().strftime("%d/%m/%Y %H:%M"), "activos": resultados}
-    paquete = panel.cifrar(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), password, comprimir=True)
+    paquete = panel.cifrar(panel.a_json(datos), password, comprimir=True)
     paquete["creado"] = time.time()
     with open(ARCHIVO, "w", encoding="utf-8") as f:
         json.dump(paquete, f)

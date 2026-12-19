@@ -195,6 +195,21 @@ def limpiar(password):
     return unicodedata.normalize("NFC", password).strip()
 
 
+def sin_nan(x):
+    """JSON no admite NaN/Infinito (la web no podría leerlo): los cambia por null."""
+    if isinstance(x, float):
+        return x if np.isfinite(x) else None
+    if isinstance(x, dict):
+        return {k: sin_nan(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [sin_nan(v) for v in x]
+    return x
+
+
+def a_json(datos):
+    return json.dumps(sin_nan(datos), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
 def cifrar(texto, password, comprimir=False):
     import zlib
     password = limpiar(password)
@@ -243,7 +258,7 @@ def generar(est, password):
     datos["buscador"] = leer_buscador(password)
     for a in datos["activos"]:
         print(f"  {a['nombre']}: {'ERROR ' + a['error'] if 'error' in a else 'datos OK'}")
-    paquete = json.dumps(cifrar(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), password, comprimir=True))
+    paquete = json.dumps(cifrar(a_json(datos), password, comprimir=True))
     with open(os.path.join(CARPETA, "plantilla_panel.html"), encoding="utf-8") as f:
         html = f.read().replace("__PAQUETE__", paquete.replace("<", "\\u003c"))
     os.makedirs(os.path.join(CARPETA, "docs"), exist_ok=True)

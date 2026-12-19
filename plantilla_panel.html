@@ -248,21 +248,32 @@ async function descifrar(pass){
                                               base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
   let claro = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(PAQUETE.iv)}, clave, b64(PAQUETE.datos));
   if(PAQUETE.z) claro = await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
-  return JSON.parse(new TextDecoder().decode(claro));
+  const texto = new TextDecoder().decode(claro);
+  try{ return JSON.parse(texto); }
+  catch(e){ return JSON.parse(texto.replace(/\bNaN\b|-?\bInfinity\b/g, "null")); }   // datos antiguos
 }
 
 async function entrar(pass, recordar){
+  let claro;
   try{
-    D = await descifrar(pass);
+    claro = await descifrar(pass);
   }catch(e){
     localStorage.removeItem(CLAVE_LOCAL);
     document.getElementById("errorLogin").textContent = "Contraseña incorrecta.";
     return;
   }
   if(recordar) localStorage.setItem(CLAVE_LOCAL, pass);
-  document.getElementById("login").style.display = "none";
-  document.getElementById("panel").style.display = "block";
-  pintar();
+  try{
+    D = claro;
+    document.getElementById("login").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+    pintar();
+  }catch(e){
+    console.error(e);
+    document.getElementById("login").style.display = "flex";
+    document.getElementById("panel").style.display = "none";
+    document.getElementById("errorLogin").textContent = "La contraseña es correcta, pero la página ha fallado al dibujar los datos (" + e.message + "). Avisa a Claude.";
+  }
 }
 
 document.getElementById("formLogin").addEventListener("submit", e=>{
