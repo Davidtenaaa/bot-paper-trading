@@ -189,7 +189,14 @@ def recoger_datos(est):
 # -----------------------------------------------------------------------------
 # Cifrado (AES-GCM + PBKDF2, igual que el que usa el navegador)
 # -----------------------------------------------------------------------------
+def limpiar(password):
+    """Quita espacios/saltos de línea invisibles y unifica tildes, igual que la web."""
+    import unicodedata
+    return unicodedata.normalize("NFC", password).strip()
+
+
 def cifrar(texto, password):
+    password = limpiar(password)
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC

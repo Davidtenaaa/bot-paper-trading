@@ -176,6 +176,7 @@ function color(x){return x>0?"verde":x<0?"rojo":"gris";}
 function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 
 async function descifrar(pass){
+  pass = pass.normalize("NFC").trim();
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
   const clave = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(PAQUETE.sal), iterations:PAQUETE.iter, hash:"SHA-256"},
                                               base, {name:"AES-GCM", length:256}, false, ["decrypt"]);

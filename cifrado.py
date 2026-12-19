@@ -9,7 +9,7 @@ import json
 import os
 import sys
 
-from panel import cifrar, ITERACIONES
+from panel import cifrar, limpiar, ITERACIONES
 
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 CLARO = os.path.join(CARPETA, "estado_en_vivo.json")
@@ -29,12 +29,20 @@ def main():
     password = os.environ.get("PANEL_PASSWORD", "")
     if not password:
         raise SystemExit("Falta el secreto PANEL_PASSWORD en GitHub (Settings > Secrets and variables > Actions).")
+    if sys.argv[1] == "abrir" and limpiar(password) != password:
+        print("Aviso: la contraseña guardada tenía espacios o saltos de línea al principio/final; se ignoran.")
     if sys.argv[1] == "abrir":
         if os.path.exists(CIFRADO):
             with open(CIFRADO, encoding="utf-8") as f:
-                try:
-                    texto = descifrar(json.load(f), password)
-                except Exception:
+                paquete = json.load(f)
+                texto = None
+                for p in (limpiar(password), password):   # la 2ª por estados guardados antes de limpiar
+                    try:
+                        texto = descifrar(paquete, p)
+                        break
+                    except Exception:
+                        pass
+                if texto is None:
                     raise SystemExit("No se pudo abrir el estado: ¿has cambiado la contraseña? "
                                      "Borra estado.cifrado para empezar de cero.")
             with open(CLARO, "w", encoding="utf-8") as f:
