@@ -202,6 +202,8 @@ def cifrar(texto, password):
 
 def generar(est, password):
     datos = recoger_datos(est)
+    for a in datos["activos"]:
+        print(f"  {a['nombre']}: {'ERROR ' + a['error'] if 'error' in a else 'datos OK'}")
     paquete = json.dumps(cifrar(json.dumps(datos, ensure_ascii=False), password))
     with open(os.path.join(CARPETA, "plantilla_panel.html"), encoding="utf-8") as f:
         html = f.read().replace("__PAQUETE__", paquete.replace("<", "\\u003c"))
