@@ -31,6 +31,8 @@ jobs:
       PANEL_PASSWORD: ${{ secrets.PANEL_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # siempre el último estado guardado (no el del momento del aviso)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -68,7 +70,7 @@ jobs:
           git add estado.cifrado
           git diff --cached --quiet && exit 0
           git commit -m "Revisión del bot $(date '+%d/%m/%Y %H:%M')"
-          git pull --rebase
+          git pull --rebase -X theirs
           git push
       - name: Preparar web
         uses: actions/upload-pages-artifact@v3
