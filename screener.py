@@ -33,8 +33,16 @@ def toca_analizar(forzar):
     if forzar or not os.path.exists(ARCHIVO):
         return True
     with open(ARCHIVO, encoding="utf-8") as f:
-        creado = json.load(f).get("creado", 0)
-    return time.time() - creado > HORAS_ENTRE_ANALISIS * 3600
+        guardado = json.load(f)
+    if guardado.get("lista") != huella_lista():     # se añadieron o quitaron activos
+        return True
+    return time.time() - guardado.get("creado", 0) > HORAS_ENTRE_ANALISIS * 3600
+
+
+def huella_lista():
+    import hashlib
+    with open(os.path.join(CARPETA, "lista_activos.csv"), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:16]
 
 
 def descargar(simbolos):
@@ -46,13 +54,16 @@ def descargar(simbolos):
         for s in lote:
             try:
                 c = df[s]["Close"].dropna()
-                if len(c) >= 220:
+                if len(c) >= MIN_DIAS:
                     cierres[s] = c[~c.index.duplicated(keep="first")].sort_index()
             except KeyError:
                 pass
         time.sleep(2)
     return cierres
 
+
+MIN_DIAS = 15          # empresas recién salidas a bolsa (p. ej. Anthropic) también entran
+DIAS_SEMAFORO = 220    # con menos historial no hay semáforo ni estadísticas fiables
 
 HORIZONTES = {"3m": 91, "6m": 182, "1a": 365, "2a": 730}
 
@@ -99,7 +110,7 @@ def analizar(fila, close):
     i = panel.idea(close)
     spark = close.iloc[-120:]
     paso = max(1, len(spark) // 40)
-    return {
+    res = {
         "s": fila["simbolo"], "n": fila["nombre"], "m": fila["mercado"], "sec": fila["sector"],
         "p": round(float(close.iloc[-1]), 6),
         "c1d": panel.cambio(close, 1), "c1s": panel.cambio(close, 7),
@@ -113,6 +124,12 @@ def analizar(fila, close):
         "fx": patrones(close),
         "spark": [round(float(v), 6) for v in spark.values[::paso]],
     }
+    if len(close) < DIAS_SEMAFORO:   # recién salida a bolsa: sin semáforo ni probabilidades
+        dias = len(close)
+        res.update({"nota": 50, "et": "Nueva en bolsa", "prob": None, "p10": None, "m10": None,
+                    "raz": [[None, f"Lleva poco en bolsa ({dias} días de cotización): aún no hay historial "
+                                    "suficiente para el semáforo ni para las probabilidades."]]})
+    return res
 
 
 def main():
@@ -137,6 +154,7 @@ def main():
     datos = {"fecha": datetime.now().strftime("%d/%m/%Y %H:%M"), "activos": resultados}
     paquete = panel.cifrar(panel.a_json(datos), password, comprimir=True)
     paquete["creado"] = time.time()
+    paquete["lista"] = huella_lista()
     os.makedirs(os.path.dirname(ARCHIVO), exist_ok=True)
     with open(ARCHIVO, "w", encoding="utf-8") as f:
         json.dump(paquete, f)

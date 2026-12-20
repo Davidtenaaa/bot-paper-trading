@@ -621,6 +621,7 @@ function spark(v){
   return `<svg viewBox="0 0 ${W} ${H}" width="100" height="28"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.5"/></svg>`;
 }
 function chipSemaforo(et, nota){
+  if(et==="Nueva en bolsa") return `<span class="chip gris">🆕 Nueva en bolsa</span>`;
   const cls = et==="Favorable"?"verde":et==="Neutral"?"amarillo":"rojo", e = et==="Favorable"?"🟢":et==="Neutral"?"🟡":"🔴";
   return `<span class="chip ${cls}">${e} ${esc(et)} ${nota}</span>`;
 }
@@ -661,7 +662,7 @@ function tabla(){
       (!v("fSemaforo")||a.et===v("fSemaforo")) && (!v("fRiesgo")||a.riesgo===v("fRiesgo")));
   const o = v("fOrden"), n = x=>x??-1e9;
   const ord = {nota:(a,b)=>b.nota-a.nota||n(b.c1m)-n(a.c1m), c1m:(a,b)=>n(b.c1m)-n(a.c1m), c1m_asc:(a,b)=>n(a.c1m)-n(b.c1m),
-               c1a:(a,b)=>n(b.c1a)-n(a.c1a), prob:(a,b)=>b.prob-a.prob, vol:(a,b)=>a.vol-b.vol};
+               c1a:(a,b)=>n(b.c1a)-n(a.c1a), prob:(a,b)=>n(b.prob)-n(a.prob), vol:(a,b)=>a.vol-b.vol};
   l.sort(ord[o]);
   document.getElementById("cuenta").textContent = `${l.length} resultados. Pulsa cualquier activo para abrir su ficha con la previsión.`;
   document.getElementById("verMas").style.display = l.length>mostrar ? "" : "none";
