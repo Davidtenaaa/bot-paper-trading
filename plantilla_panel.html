@@ -7,6 +7,7 @@
 <title>Mi panel de inversión</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="logo-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f1220">
 <style>
 :root{--bg:#0f1220;--card:#181c2f;--card2:#20253c;--txt:#e8eaf4;--gris:#9aa0b8;--linea:#2b3150;
@@ -78,6 +79,8 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
       <button class="boton" type="submit">Entrar</button>
     </form>
     <p id="errorLogin" class="rojo" style="min-height:20px"></p>
+    <button class="boton botonApp" type="button" style="background:var(--card2)">📲 Descargar app</button>
+    <p class="gris ayudaApp" style="display:none;text-align:left;font-size:14px"></p>
   </div>
 </div>
 
@@ -92,8 +95,10 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
       <div id="hResultado" style="font-size:18px;font-weight:600"></div>
       </div>
     </div>
-    <div class="gris" style="text-align:right" id="hFechas"></div>
+    <div style="text-align:right"><div class="gris" id="hFechas"></div>
+      <button class="boton botonApp" type="button" style="width:auto;padding:8px 14px;font-size:14px;margin-top:8px">📲 Descargar app</button></div>
   </header>
+  <p class="gris ayudaApp" style="display:none;font-size:14px"></p>
   <nav id="pestanas">
     <button data-s="bot" class="activo">🤖 Mi bot</button>
     <button data-s="lista">⭐ Mi lista</button>
@@ -348,6 +353,23 @@ function enDolares(s){ return !/\.MC$/.test(s||""); }
 function aEur(x, s){ return (x===null||x===undefined) ? x : (enDolares(s) && D.eur_por_usd ? x*D.eur_por_usd : x); }
 function precioE(x, s){ if(x===null||x===undefined) return "-"; return enDolares(s) && !D.eur_por_usd ? precio(x)+" $" : precio(aEur(x,s))+" €"; }
 function precioDolar(x){ return x===null||x===undefined ? "-" : precio(x)+" $"; }
+// ---------------- Instalar como app ----------------
+let avisoInstalar = null;
+const yaInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); avisoInstalar = e; });
+window.addEventListener("appinstalled", ()=>document.querySelectorAll(".botonApp,.ayudaApp").forEach(x=>x.style.display="none"));
+document.querySelectorAll(".botonApp").forEach(b=>{
+  if(yaInstalada()){ b.style.display = "none"; return; }
+  b.addEventListener("click", async ()=>{
+    if(avisoInstalar){ avisoInstalar.prompt(); await avisoInstalar.userChoice; avisoInstalar = null; return; }
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), opera = /OPR|Opera/.test(navigator.userAgent);
+    const texto = ios ? "En iPhone: abre esta página en Safari, pulsa el botón Compartir (el cuadrado con la flecha) y elige «Añadir a pantalla de inicio»."
+      : opera ? "En Opera: pulsa el menú (los tres puntos o la O roja) y elige «Añadir a pantalla de inicio» / «Instalar app»."
+      : "Pulsa el menú del navegador (los tres puntos ⋮ arriba a la derecha) y elige «Instalar app» o «Añadir a pantalla de inicio». En el ordenador, también sale un icono de instalar en la barra de direcciones.";
+    document.querySelectorAll(".ayudaApp").forEach(p=>{ p.textContent = "📲 " + texto; p.style.display = "block"; });
+  });
+});
 function pct(x,d=2){if(x===null||x===undefined)return "-";return (x>0?"+":"")+num(x,d)+"%";}
 function color(x){return x>0?"verde":x<0?"rojo":"gris";}
 function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
