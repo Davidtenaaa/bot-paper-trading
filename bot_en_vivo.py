@@ -79,6 +79,26 @@ def estado_inicial(capital=CAPITAL_TOTAL):
     }
 
 
+def anadir_dinero(est, cantidad, ejecucion=None):
+    """
+    Suma dinero ficticio sin reiniciar: se reparte a partes iguales entre los activos y se
+    conservan operaciones, posiciones abiertas e historial. "capital_inicial" pasa a ser todo
+    el dinero puesto, para que lo añadido no cuente como ganancia.
+    `ejecucion` identifica el aviso de GitHub: si se repite el mismo, no se suma dos veces.
+    """
+    aportaciones = est.setdefault("aportaciones", [])
+    if ejecucion and any(x.get("ejecucion") == ejecucion for x in aportaciones):
+        return False
+    for punto in est["curva"]:                      # Los puntos antiguos conservan su dinero puesto
+        if len(punto) == 2:
+            punto.append(est["capital_inicial"])
+    for a in est["activos"].values():
+        a["efectivo"] += cantidad / len(est["activos"])
+    est["capital_inicial"] += cantidad
+    aportaciones.append({"fecha": ahora_txt(), "cantidad": cantidad, "ejecucion": ejecucion})
+    return True
+
+
 def cargar_estado():
     if os.path.exists(ARCHIVO_ESTADO):
         with open(ARCHIVO_ESTADO, encoding="utf-8") as f:
@@ -123,7 +143,7 @@ def vender(est, s, precio, motivo):
     ejec = precio * (1 - SLIPPAGE)
     neto = a["unidades"] * ejec * (1 - COMISION)
     beneficio = neto - a["coste_entrada"]
-    a["efectivo"] = neto
+    a["efectivo"] += neto      # Puede haber dinero añadido mientras estaba comprado
     est["operaciones"].append({"fecha": ahora_txt(), "activo": a["nombre"], "tipo": "VENTA",
                                "precio": ejec, "beneficio": round(beneficio, 2),
                                "rentabilidad_pct": round(beneficio / a["coste_entrada"] * 100, 2),
@@ -192,7 +212,7 @@ def _ciclo():
         except Exception as e:
             est["activos"][s]["error"] = str(e)[:120]
     total = sum(valor_activo(a) for a in est["activos"].values())
-    est["curva"].append([ahora_txt(), round(total, 2)])
+    est["curva"].append([ahora_txt(), round(total, 2), est["capital_inicial"]])   # fecha, valor, dinero puesto
     est["curva"] = est["curva"][-3000:]
     est["ultima_revision"] = ahora_txt()
     est["proxima_revision"] = datetime.fromtimestamp(
@@ -216,16 +236,18 @@ def fmt(x, d=2):
 def grafico_svg(curva, inicial):
     if len(curva) < 2:
         return "<p class='gris'>El gráfico aparecerá tras unas cuantas revisiones.</p>"
-    vals = [v for _, v in curva] + [inicial]
+    puesto = [c[2] if len(c) > 2 else inicial for c in curva]
+    curva = [c[1] for c in curva]
+    vals = curva + puesto
     lo, hi = min(vals), max(vals)
     hi = hi if hi > lo else lo + 1
     W, H = 900, 220
-    pts = " ".join(f"{i / (len(curva) - 1) * W:.1f},{H - (v - lo) / (hi - lo) * H:.1f}"
-                   for i, (_, v) in enumerate(curva))
-    y0 = H - (inicial - lo) / (hi - lo) * H
+    def puntos(serie):
+        return " ".join(f"{i / (len(serie) - 1) * W:.1f},{H - (v - lo) / (hi - lo) * H:.1f}"
+                        for i, v in enumerate(serie))
     return (f"<svg viewBox='0 0 {W} {H}' preserveAspectRatio='none' style='width:100%;height:220px'>"
-            f"<line x1='0' y1='{y0:.1f}' x2='{W}' y2='{y0:.1f}' stroke='#999' stroke-dasharray='4'/>"
-            f"<polyline points='{pts}' fill='none' stroke='#7c3aed' stroke-width='2'/></svg>"
+            f"<polyline points='{puntos(puesto)}' fill='none' stroke='#999' stroke-dasharray='4'/>"
+            f"<polyline points='{puntos(curva)}' fill='none' stroke='#7c3aed' stroke-width='2'/></svg>"
             f"<p class='gris'>Línea discontinua = dinero inicial. Mín {fmt(lo)} · Máx {fmt(hi)}</p>")
 
 

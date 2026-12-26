@@ -7,4 +7,6 @@ Bot de aprendizaje que simula operaciones con **dinero ficticio**. No usa dinero
 - **Web:** la página visual está en `docs/index.html` (GitHub Pages) y pide contraseña.
 - **Privacidad:** el estado del bot y los datos de la web van cifrados con la contraseña del secreto `PANEL_PASSWORD`.
 
-**Empezar de cero:** pestaña *Actions* → *Bot paper trading* → *Run workflow* → escribe la cantidad en *capital*.
+**Empezar de cero:** pestaña *Actions* → *Bot paper trading* → *Run workflow* → escribe la cantidad en la casilla de empezar de cero.
+
+**Añadir dinero sin reiniciar:** igual, pero en la casilla *AÑADIR dinero*. Se reparte entre los activos, conserva operaciones e historial y no cuenta como ganancia. En un activo ya comprado, el dinero nuevo espera hasta la siguiente compra.

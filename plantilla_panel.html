@@ -111,7 +111,7 @@ dl dt{font-weight:700;margin-top:12px} dl dd{margin:2px 0 0;color:#cfd3e6}
 
   <section id="s-bot" class="seccion activa">
     <div class="grid g4" id="botKpis" style="margin-bottom:16px"></div>
-    <div class="card"><h3>Evolución del dinero</h3><p class="gris">La línea gris es el dinero con el que empezó.</p><div class="grafico"><canvas id="cCurva"></canvas></div></div>
+    <div class="card"><h3>Evolución del dinero</h3><p class="gris">La línea gris es el dinero que has puesto (lo inicial más lo que añadas).</p><div class="grafico"><canvas id="cCurva"></canvas></div></div>
     <div class="card"><h3>Activos que vigila</h3><div class="grid g3" id="botActivos"></div></div>
     <div class="card"><h3>Últimas operaciones</h3><div class="tabla"><table id="tablaOps"></table></div></div>
   </section>
@@ -457,7 +457,8 @@ function pintarBot(){
   const B = D.bot, ops = B.operaciones, ventas = ops.filter(o=>o.tipo==="VENTA");
   const ganadas = ventas.filter(o=>o.beneficio>0).length, dentro = B.activos.filter(a=>a.comprado).length;
   document.getElementById("botKpis").innerHTML =
-    kpi("Dinero inicial", num(B.capital_inicial)+" €", "ficticio") +
+    (B.anadido ? kpi("Dinero puesto", num(B.capital_inicial)+" €", `ficticio: ${num(B.capital_inicial-B.anadido)} € al empezar + ${num(B.anadido)} € añadidos`)
+               : kpi("Dinero inicial", num(B.capital_inicial)+" €", "ficticio")) +
     kpi("Operaciones hechas", ops.length, ventas.length? `${ganadas} de ${ventas.length} ventas con ganancia` : "aún ninguna venta") +
     kpi("Activos comprados ahora", `${dentro} de ${B.activos.length}`, dentro? "el resto espera en efectivo" : "todo en efectivo, esperando señal") +
     kpi("Próxima revisión", esc(B.proxima_revision||"-"), "aprox., hora de España");
@@ -465,7 +466,7 @@ function pintarBot(){
   const curva = B.curva;
   grafico("cCurva", {type:"line", data:{labels:curva.map(c=>c[0]), datasets:[
       {label:"Valor", data:curva.map(c=>c[1]), borderColor:lila, backgroundColor:"#8b5cf633", fill:true, pointRadius:0, tension:.25},
-      {label:"Dinero inicial", data:curva.map(()=>B.capital_inicial), borderColor:gris, borderDash:[5,5], pointRadius:0}]},
+      {label:B.anadido?"Dinero puesto":"Dinero inicial", data:curva.map(c=>c[2]??B.capital_inicial), borderColor:gris, borderDash:[5,5], pointRadius:0}]},
     options:{maintainAspectRatio:false, interaction:{mode:"index",intersect:false}, plugins:{legend:{display:false}},
              scales:{x:{ticks:{maxTicksLimit:6}}}}});
 
