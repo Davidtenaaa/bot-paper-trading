@@ -5,8 +5,12 @@ on:
     - cron: "*/15 * * * *"   # Cada 15 minutos. GitHub a veces se salta o retrasa avisos.
   workflow_dispatch:
     inputs:
+      anadir:
+        description: "AÑADIR dinero ficticio sin reiniciar (ej. 100). Conserva operaciones e historial."
+        required: false
+        default: ""
       capital:
-        description: "Déjalo vacío para una revisión normal. Escribe una cantidad (ej. 100) para EMPEZAR DE CERO con ese dinero ficticio."
+        description: "EMPEZAR DE CERO con esta cantidad (ej. 100). BORRA operaciones e historial. Déjalo vacío si no quieres reiniciar."
         required: false
         default: ""
 
@@ -66,7 +70,8 @@ jobs:
       - name: Revisión del bot y web
         env:
           CAPITAL: ${{ github.event.inputs.capital }}
-        run: python nube.py "$CAPITAL"
+          ANADIR: ${{ github.event.inputs.anadir }}
+        run: python nube.py "$CAPITAL" "$ANADIR"
       - name: Cifrar estado
         run: python cifrado.py cerrar
       - uses: actions/cache/save@v4

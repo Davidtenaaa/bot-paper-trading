@@ -457,7 +457,8 @@ function pintarBot(){
   const B = D.bot, ops = B.operaciones, ventas = ops.filter(o=>o.tipo==="VENTA");
   const ganadas = ventas.filter(o=>o.beneficio>0).length, dentro = B.activos.filter(a=>a.comprado).length;
   document.getElementById("botKpis").innerHTML =
-    kpi("Dinero inicial", num(B.capital_inicial)+" €", "ficticio") +
+    (B.anadido ? kpi("Dinero puesto", num(B.capital_inicial)+" €", `ficticio: ${num(B.capital_inicial-B.anadido)} € al empezar + ${num(B.anadido)} € añadidos`)
+               : kpi("Dinero inicial", num(B.capital_inicial)+" €", "ficticio")) +
     kpi("Operaciones hechas", ops.length, ventas.length? `${ganadas} de ${ventas.length} ventas con ganancia` : "aún ninguna venta") +
     kpi("Activos comprados ahora", `${dentro} de ${B.activos.length}`, dentro? "el resto espera en efectivo" : "todo en efectivo, esperando señal") +
     kpi("Próxima revisión", esc(B.proxima_revision||"-"), "aprox., hora de España");
@@ -465,7 +466,7 @@ function pintarBot(){
   const curva = B.curva;
   grafico("cCurva", {type:"line", data:{labels:curva.map(c=>c[0]), datasets:[
       {label:"Valor", data:curva.map(c=>c[1]), borderColor:lila, backgroundColor:"#8b5cf633", fill:true, pointRadius:0, tension:.25},
-      {label:"Dinero inicial", data:curva.map(()=>B.capital_inicial), borderColor:gris, borderDash:[5,5], pointRadius:0}]},
+      {label:B.anadido?"Dinero puesto":"Dinero inicial", data:curva.map(c=>c[2]??B.capital_inicial), borderColor:gris, borderDash:[5,5], pointRadius:0}]},
     options:{maintainAspectRatio:false, interaction:{mode:"index",intersect:false}, plugins:{legend:{display:false}},
              scales:{x:{ticks:{maxTicksLimit:6}}}}});
 

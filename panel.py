@@ -170,6 +170,7 @@ def datos_bot(est):
     total = sum(vivo.valor_activo(a) for a in est["activos"].values())
     return {"inicio": est["inicio"], "ultima_revision": est["ultima_revision"],
             "proxima_revision": est["proxima_revision"], "capital_inicial": ini,
+            "anadido": sum(x["cantidad"] for x in est.get("aportaciones", [])),
             "total": round(total, 2), "curva": est["curva"][-1500:], "activos": activos,
             "operaciones": est["operaciones"][-100:]}
 
