@@ -203,6 +203,20 @@ def ciclo():
         _ciclo()
 
 
+def anotar_curva(est, total):
+    """Un punto por cada tramo de 4 horas (el último se actualiza), para que el gráfico
+    abarque más de un año aunque se revise cada 15 minutos."""
+    punto = [ahora_txt(), round(total, 2), est["capital_inicial"]]   # fecha, valor, dinero puesto
+
+    def tramo(p):
+        return p[0][:10], int(p[0][11:13]) // 4, p[2] if len(p) > 2 else None
+
+    if len(est["curva"]) > 1 and tramo(est["curva"][-1]) == tramo(punto):
+        est["curva"][-1] = punto
+    else:
+        est["curva"].append(punto)
+
+
 def _ciclo():
     with candado:
         est = cargar_estado()
@@ -212,7 +226,7 @@ def _ciclo():
         except Exception as e:
             est["activos"][s]["error"] = str(e)[:120]
     total = sum(valor_activo(a) for a in est["activos"].values())
-    est["curva"].append([ahora_txt(), round(total, 2), est["capital_inicial"]])   # fecha, valor, dinero puesto
+    anotar_curva(est, total)
     est["curva"] = est["curva"][-3000:]
     est["ultima_revision"] = ahora_txt()
     est["proxima_revision"] = datetime.fromtimestamp(

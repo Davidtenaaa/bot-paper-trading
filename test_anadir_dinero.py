@@ -1,5 +1,6 @@
 """Comprueba que añadir dinero no reinicia el bot ni falsea las ganancias.  python -m unittest"""
 import unittest
+from unittest import mock
 
 import bot_en_vivo as vivo
 import nube
@@ -45,6 +46,17 @@ class AnadirDinero(unittest.TestCase):
         self.assertFalse(vivo.anadir_dinero(self.est, 300, "1"))
         self.assertTrue(vivo.anadir_dinero(self.est, 300, "2"))
         self.assertEqual(self.est["capital_inicial"], 1200)
+
+    def test_curva_un_punto_cada_4_horas(self):
+        self.est["curva"] = []
+        for hora, valor in (("00:05", 1), ("04:00", 2), ("04:15", 3), ("07:59", 4), ("08:00", 5)):
+            with mock.patch.object(vivo, "ahora_txt", return_value="02/12/2026 " + hora):
+                vivo.anotar_curva(self.est, valor)
+        self.assertEqual([p[1] for p in self.est["curva"]], [1, 4, 5])
+        with mock.patch.object(vivo, "ahora_txt", return_value="02/12/2026 08:15"):
+            vivo.anadir_dinero(self.est, 300)
+            vivo.anotar_curva(self.est, 305)       # al añadir dinero se ve el salto
+        self.assertEqual([p[1:] for p in self.est["curva"][-2:]], [[5, 600], [305, 900]])
 
     def test_cantidades(self):
         for texto, valor in {"": None, " 500 ": 500, "99,50": 99.5, "99.5": 99.5, "1.000": 1000,
