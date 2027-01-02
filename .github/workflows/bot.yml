@@ -1,9 +1,7 @@
 name: Bot paper trading
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"   # Cada 15 minutos. GitHub a veces se salta o retrasa avisos.
-  workflow_dispatch:
+  workflow_dispatch:   # Cada ~15 minutos lo lanza reloj.yml
     inputs:
       anadir:
         description: "AÑADIR dinero ficticio sin reiniciar (ej. 100). Conserva operaciones e historial."

@@ -1,6 +1,6 @@
 """
 Ejecuta UNA revisión del bot (dinero ficticio) y termina.
-Lo lanza GitHub Actions cada 15 minutos (ver .github/workflows/bot.yml).
+Lo lanza GitHub Actions cada 15 minutos (ver .github/workflows/reloj.yml y bot.yml).
 Guarda el progreso (cifrado) y actualiza la web visual (docs/index.html).
 
 Empezar de cero: en GitHub > Actions > "Bot paper trading" > Run workflow,

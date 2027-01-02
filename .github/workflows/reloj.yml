@@ -1,0 +1,54 @@
+name: Reloj del bot
+
+# GitHub retrasa mucho los avisos programados (llegan cada 3-8 horas en vez de cada 15 minutos).
+# Este reloj espera 14 minutos, lanza el bot y se vuelve a poner en marcha a sí mismo.
+# La espera la hace GitHub con el "Wait timer" del entorno "reloj" (no ocupa ninguna máquina):
+#   Settings > Environments > reloj > Wait timer = 14
+# Pararlo: Actions > Reloj del bot > botón "..." > Disable workflow.
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # Solo para arrancarlo de nuevo si la cadena se corta
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  tic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: reloj
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Lanzar el bot
+        run: |
+          # Si ya hay una revisión en marcha o en cola no se lanza otra: GitHub anularía la que
+          # espera, que podría ser una de "añadir dinero".
+          activas=$(gh api "repos/$GH_REPO/actions/workflows/bot.yml/runs?per_page=20" \
+            --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          if [ "$activas" -gt 0 ]; then
+            echo "El bot ya está en marcha; no hace falta lanzarlo."
+          else
+            gh workflow run bot.yml --ref main
+          fi
+      - name: Volver a poner el reloj
+        if: always()
+        run: |
+          creado=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          espera=$(( $(date +%s) - $(date -d "$creado" +%s) ))
+          if [ "$espera" -lt 300 ]; then
+            # Sin la espera, la cadena se lanzaría sin parar
+            echo "::warning::Falta la espera: Settings > Environments > reloj > Wait timer = 14"
+            exit 0
+          fi
+          # Si hay otro reloj más nuevo, sigue él: así nunca hay dos cadenas a la vez
+          otros=$(gh api "repos/$GH_REPO/actions/workflows/reloj.yml/runs?per_page=20" \
+            --jq "[.workflow_runs[] | select(.status != \"completed\" and .id > $GITHUB_RUN_ID)] | length")
+          if [ "$otros" -gt 0 ]; then
+            echo "Ya hay otro reloj en marcha; este termina aquí."
+          else
+            gh workflow run reloj.yml --ref main
+          fi
